@@ -177,7 +177,7 @@ bentuk `skema_form` / `surat.data` di SCHEMA.md §4. Yang wajib dijaga saat meng
   helper (`biodata`, `tabel`) & teks_bebas yang sudah disanitasi.
 - **WeasyPrint hanya boleh memuat** `data:` URI dan file di `api/assets/fonts/` (`render._fetcher`, path di-resolve
   untuk tolak `../`). Jangan longgarkan: redaksi berasal dari user (SSRF / baca file).
-- **Nomor**: `terbitkan_nomor(conn, id_surat, tahun)` dipanggil di dalam transaksi `terbitkan` (nanti juga dari
+- **Nomor**: `terbitkan_nomor(conn, id_surat, tanggal)` dipanggil di dalam transaksi `terbitkan` (nanti juga dari
   langkah "sahkan"). Counter `ON CONFLICT ... + 1`, ikut rollback bila render/simpan gagal; file PDF baru dihapus
   di `except`. Nomor yang sudah terbit tidak pernah dipakai ulang (batal = hangus).
 - **Status guard**: ubah isian/redaksi hanya `draft` (juga di `WHERE status = 'draft'`); perbaikan hanya
