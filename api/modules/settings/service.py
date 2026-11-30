@@ -12,7 +12,7 @@ from api.core.storage import delete_file, full_path, save_file
 from api.shared.exceptions import ValidationError
 from . import query
 
-NOMOR_TOKENS = {"klasifikasi", "urut", "kode_desa", "tahun"}
+NOMOR_TOKENS = {"klasifikasi", "urut", "kode_desa", "bulan", "tahun"}
 LOGO_MAX_PX = 600
 
 
@@ -67,7 +67,7 @@ REGISTRY = {
     "desa.logo_path": (None, None, "Path logo kanan kop (upload); kosong = logo desa bawaan"),
     "desa.logo_kiri_path": (None, None, "Path logo kiri kop (upload); kosong = logo Kabupaten Lombok Barat bawaan"),
     "surat.kode_desa": ("KRB", _kode_desa, "Kode desa di nomor surat"),
-    "surat.format_nomor": ("{klasifikasi}/{urut}/{kode_desa}/{tahun}", _format_nomor, "Format nomor surat"),
+    "surat.format_nomor": ("{klasifikasi}/{urut}/{kode_desa}/{bulan}/{tahun}", _format_nomor, "Format nomor surat"),
     "surat.cakupan_nomor": ("PER_JENIS", _choice("GLOBAL", "PER_JENIS"), "Nomor urut global atau per jenis surat"),
     "surat.ukuran_kertas": ("F4", _choice("F4", "A4"), "Ukuran kertas PDF surat"),
 }

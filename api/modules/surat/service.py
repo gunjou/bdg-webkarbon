@@ -218,19 +218,23 @@ def get_pdf(id_surat):
 
 # ---------------------------------------------------------------- penerbitan
 
-def format_nomor(fmt, klasifikasi, urut, kode_desa, tahun):
+ROMAWI = ("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII")
+
+
+def format_nomor(fmt, klasifikasi, urut, kode_desa, tanggal):
     return (fmt.replace("{klasifikasi}", klasifikasi).replace("{urut}", str(urut))
-            .replace("{kode_desa}", kode_desa).replace("{tahun}", str(tahun)))
+            .replace("{kode_desa}", kode_desa).replace("{bulan}", ROMAWI[tanggal.month - 1])
+            .replace("{tahun}", str(tanggal.year)))
 
 
-def terbitkan_nomor(conn, id_surat, tahun):
+def terbitkan_nomor(conn, id_surat, tanggal):
     """Ambil nomor urut berikutnya & susun nomor_surat. Dipanggil di DALAM transaksi penerbitan
     (nanti juga dari langkah "sahkan"). Kembalikan (nomor_urut, nomor_surat)."""
     row = query.lock(conn, id_surat)
     cfg = settings_service.get_all()
     cakupan = "GLOBAL" if cfg["surat.cakupan_nomor"] == "GLOBAL" else row["jenis_surat_code"]
-    urut = query.next_nomor(conn, cakupan, tahun)
-    nomor = format_nomor(cfg["surat.format_nomor"], row["kode_klasifikasi"], urut, cfg["surat.kode_desa"], tahun)
+    urut = query.next_nomor(conn, cakupan, tanggal.year)  # counter tetap per tahun
+    nomor = format_nomor(cfg["surat.format_nomor"], row["kode_klasifikasi"], urut, cfg["surat.kode_desa"], tanggal)
     if query.nomor_exists(conn, nomor):  # mis. format nomor diubah sehingga bentrok dengan nomor lama
         raise ValidationError(f"Nomor {nomor} sudah dipakai; periksa format nomor di pengaturan")
     return urut, nomor
@@ -253,7 +257,7 @@ def terbitkan(id_surat, id_user):
             data = jenis_surat_service.validate_data(row["skema_form"], row["data"], strict=True)
             id_ttd, atas_nama, ttd = _snapshot_ttd(row["id_penandatangan"])
             tanggal = get_wita().date()
-            urut, nomor = terbitkan_nomor(conn, id_surat, tanggal.year)
+            urut, nomor = terbitkan_nomor(conn, id_surat, tanggal)
             pdf_path = _render_simpan(row, data, row["redaksi"], nomor, tanggal, ttd)
             query.set_terbit(conn, id_surat, {
                 "nomor_surat": nomor, "nomor_urut": urut, "tanggal_surat": tanggal, "data": data,

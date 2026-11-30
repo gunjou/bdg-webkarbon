@@ -1,3 +1,4 @@
+import datetime
 """Validasi isian surat terhadap skema. Tanpa DB."""
 import unittest
 from unittest.mock import patch
@@ -69,5 +70,5 @@ if __name__ == "__main__":
 
 class NomorTest(unittest.TestCase):
     def test_format_nomor(self):
-        self.assertEqual(service.format_nomor("{klasifikasi}/{urut}/{kode_desa}/{tahun}", "148.1", 100, "KRB", 2026),
-                         "148.1/100/KRB/2026")
+        self.assertEqual(service.format_nomor("{klasifikasi}/{urut}/{kode_desa}/{bulan}/{tahun}", "148.1", 100, "KRB",
+                                              datetime.date(2026, 11, 30)), "148.1/100/KRB/XI/2026")
