@@ -15,6 +15,7 @@ import json
 import os
 import re
 import unicodedata
+from html import escape as html_escape
 from urllib.parse import quote
 from xml.sax.saxutils import escape
 
@@ -273,6 +274,35 @@ def publik_sitemap():
         "</urlset>",
         "",
     ])
+
+
+def publik_berita_og(slug, api_url):
+    """HTML kecil berisi meta Open Graph satu berita, untuk crawler preview link (WhatsApp/Facebook/X) yang tidak
+    menjalankan JS. Nginx karangbongkot.com meneruskan /berita/<slug> ke sini HANYA untuk user-agent bot."""
+    site = "https://" + re.sub(r"^https?://", "", settings_service.get_all()["desa.website"]).strip("/")
+    row = publik_berita(slug)
+    url = f"{site}/berita/{quote(row['slug'])}"
+    gambar = f"{api_url}/landing/publik/file/{row['sampul_path']}" if row.get("sampul_path") else f"{site}/og-image.jpg"
+    e = lambda v: html_escape(str(v or ""), quote=True)  # noqa: E731
+    judul, ringkasan = e(row["judul"]), e(row.get("ringkasan"))
+    return f"""<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<title>{judul}</title>
+<meta name="description" content="{ringkasan}">
+<link rel="canonical" href="{e(url)}">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="id_ID">
+<meta property="og:url" content="{e(url)}">
+<meta property="og:title" content="{judul}">
+<meta property="og:description" content="{ringkasan}">
+<meta property="og:image" content="{e(gambar)}">
+<meta property="article:published_time" content="{e(row.get('tanggal_terbit'))}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{judul}">
+<meta name="twitter:description" content="{ringkasan}">
+<meta name="twitter:image" content="{e(gambar)}">
+</head><body><h1>{judul}</h1><p>{ringkasan}</p><a href="{e(url)}">Baca berita</a></body></html>
+"""
 
 
 def publik_berita(slug):

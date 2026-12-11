@@ -370,6 +370,7 @@ Publik (tanpa token):
 | `GET /landing/publik/berita?q&limit&offset` | Berita terbit, `meta: {total, limit, offset}` (limit maks 50). Urutan: tanggal terbit terbaru, lalu waktu dibuat terbaru |
 | `GET /landing/publik/berita/{slug}` | Detail berita (404 bila draft/terjadwal) |
 | `GET /landing/publik/file/{path}` | Gambar (hanya folder `landing/`) |
+| `GET /landing/publik/og/berita/{slug}` | HTML meta Open Graph berita (judul, ringkasan, sampul) untuk bot preview link; Nginx `karangbongkot.com/berita/<slug>` meneruskan ke sini hanya untuk user-agent bot. |
 | `GET /landing/publik/sitemap.xml` | sitemap website (halaman tetap + berita terbit), domain dari `desa.website`. Nginx `karangbongkot.com/sitemap.xml` meneruskan ke sini. |
 
 - **Kategori potensi** & **ikon statistik** = kode konstanta di frontend (mis. `PERTANIAN`, `PERIKANAN`, `UMKM`;

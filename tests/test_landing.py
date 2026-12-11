@@ -95,3 +95,14 @@ class SitemapTest(unittest.TestCase):
         xml = service.publik_sitemap()
         self.assertIn("<loc>https://karangbongkot.com/profile</loc>", xml)
         self.assertIn("<loc>https://karangbongkot.com/berita/a%26b</loc><lastmod>2026-08-11</lastmod>", xml)
+
+
+class BeritaOgTest(unittest.TestCase):
+    @patch.object(service.settings_service, "get_all", return_value={"desa.website": "karangbongkot.com"})
+    @patch.object(service.query, "berita_get_publik", return_value={
+        "judul": 'A "b" <c>', "slug": "a-b", "ringkasan": "r", "sampul_path": "landing/x.jpg", "tanggal_terbit": "2026-08-11"})
+    def test_meta(self, *_):
+        html = service.publik_berita_og("a-b", "https://api.test")
+        self.assertIn('<meta property="og:image" content="https://api.test/landing/publik/file/landing/x.jpg">', html)
+        self.assertIn('<meta property="og:url" content="https://karangbongkot.com/berita/a-b">', html)
+        self.assertIn("A &quot;b&quot; &lt;c&gt;", html)

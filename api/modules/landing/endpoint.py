@@ -179,6 +179,17 @@ class PublikSitemap(Resource):
                         headers={"Cache-Control": "public, max-age=3600"})
 
 
+@ns.route("/publik/og/berita/<string:slug>")
+class PublikBeritaOg(Resource):
+    @ns.doc(**PUBLIK)
+    @file_doc(ns, mimetype="text/html", errors=(404,))
+    def get(self, slug):
+        """Akses: publik. HTML meta Open Graph satu berita untuk preview link. Nginx karangbongkot.com/berita/<slug>
+        meneruskan ke sini hanya untuk bot (WhatsApp/Facebook/X/Telegram), pengunjung biasa tetap dapat SPA."""
+        html = service.publik_berita_og(slug, "https://" + request.host)
+        return Response(html, mimetype="text/html", headers={"Cache-Control": "public, max-age=600"})
+
+
 @ns.route("/publik/berita/<string:slug>")
 class PublikBerita(Resource):
     @ns.doc(**PUBLIK)
