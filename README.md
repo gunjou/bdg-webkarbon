@@ -19,6 +19,7 @@ Flask · flask-restx · flask-jwt-extended · SQLAlchemy Core (raw SQL) · Postg
 | settings | `/settings` | pengaturan desa (kop surat, logo) & penomoran surat                   |
 | jenis-surat | `/jenis-surat` | cetakan surat: skema form, redaksi, placeholder, preview PDF, duplikat |
 | surat   | `/surat`    | draft, lampiran, penandatangan, terbit nomor, perbaikan, arsip, batal, pengganti, agenda & register |
+| produk_hukum | `/produk-hukum` | buku register Keputusan Kades & Peraturan di Desa: nomor, PDF opsional, batal, impor |
 
 ## Setup
 

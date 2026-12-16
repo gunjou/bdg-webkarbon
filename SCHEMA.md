@@ -257,6 +257,22 @@ Saat render: kode pilihan → label, `ttl` = "Tempat, 3 November 1998", alamat d
 Buku Agenda Surat Keluar & Buku Register per jenis (Perbup Lombok Barat 87/2020 Pasal 9) **tidak punya tabel**:
 dihasilkan dari `surat` yang bernomor (`GET /surat/agenda`, `GET /surat/register`).
 
+### produk_hukum (migrasi 020)
+
+Buku A.2 Keputusan Kepala Desa (`KEPUTUSAN`) & A.1 Peraturan di Desa (`PERDES`, `PERKADES`, `PERMAKADES`).
+Register nomor saja; isi dokumen disusun di luar sistem.
+
+| Kolom | Keterangan |
+|---|---|
+| jenis, nomor, tahun | UNIQUE bersama; `tahun` = kolom generated dari `tanggal_ditetapkan` |
+| tanggal_ditetapkan, tentang | wajib |
+| uraian, keterangan, nomor_dilaporkan, tanggal_dilaporkan | opsional |
+| tanggal_kesepakatan, nomor_lembaran, tanggal_lembaran | hanya PERDES |
+| nomor_berita, tanggal_berita | hanya PERKADES/PERMAKADES |
+| pdf_path | opsional, `uploads/produk-hukum/`, maks 2 MB |
+| status, alasan_batal | `aktif` / `batal` (nomor hangus, baris terkunci) |
+| + created_*, updated_* | tanpa is_active |
+
 ## Role & permission (seed 002)
 
 | Permission                                                                 | SUPER_ADMIN | ADMIN | SEKDES | KADES | PEGAWAI |

@@ -45,6 +45,7 @@ api/
     ├── settings/      pengaturan desa & surat (REGISTRY key + default), logo kop
     ├── jenis_surat/   cetakan surat; + form.py (validasi isian surat) & render.py (HTML/PDF surat)
     ├── surat/         draft → terbit → perbaikan/arsip/batal/pengganti, agenda & register
+    ├── produk_hukum/  buku register Keputusan Kades (A.2) & Peraturan di Desa (A.1): nomor + PDF opsional, impor bulk
     └── landing/       website desa: konten (settings 'landing.konten'), perangkat, potensi, berita + endpoint publik /landing/publik
 ```
 

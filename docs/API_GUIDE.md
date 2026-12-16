@@ -350,6 +350,23 @@ cetak dari tampilan tabel.
 
 ---
 
+### 8.5 Buku register produk hukum (`/produk-hukum`)
+
+Baca: `surat.view`/`surat.create`; tulis: `surat.terbitkan`; batal: `surat.cancel`.
+
+| Endpoint | Fungsi |
+|---|---|
+| `GET /produk-hukum?buku=keputusan\|peraturan&tahun=` | Isi buku setahun (termasuk `status: "batal"`), sudah urut, tanpa pagination |
+| `GET /produk-hukum/nomor-berikutnya?jenis=&tahun=` | Usulan nomor; baru terpakai setelah disimpan |
+| `POST /produk-hukum`, `GET/PUT /produk-hukum/{id}` | Catat / ubah. `jenis`: `KEPUTUSAN`, `PERDES`, `PERKADES`, `PERMAKADES`. PUT kirim semua field |
+| `POST /produk-hukum/{id}/batal` `{alasan}` | Nomor hangus & baris terkunci |
+| `GET/POST/DELETE /produk-hukum/{id}/pdf` | PDF opsional (multipart `file`, maks 2 MB); cek `ada_pdf` |
+| `POST /produk-hukum/bulk` `{rows, dry_run}` | Impor maks 1000 baris, semua atau tidak sama sekali; bentuk hasil sama dengan `/penduduk/bulk` |
+
+`tanggal_kesepakatan`, `*_lembaran` hanya PERDES; `*_berita` hanya PERKADES/PERMAKADES (selain itu 422).
+
+---
+
 ## 8a. Website desa (landing, karangbongkot.com)
 
 Admin (`landing.manage`, role ADMIN):

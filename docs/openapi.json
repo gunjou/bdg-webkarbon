@@ -4135,6 +4135,390 @@
       },
       "type": "object"
     },
+    "ProdukHukum": {
+      "properties": {
+        "ada_pdf": {
+          "description": "true = bisa diunduh lewat /{id}/pdf",
+          "type": "boolean"
+        },
+        "alasan_batal": {
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "created_by": {
+          "type": "integer"
+        },
+        "id_produk_hukum": {
+          "example": 1,
+          "type": "integer"
+        },
+        "jenis": {
+          "enum": [
+            "KEPUTUSAN",
+            "PERDES",
+            "PERKADES",
+            "PERMAKADES"
+          ],
+          "example": "KEPUTUSAN",
+          "type": "string"
+        },
+        "keterangan": {
+          "maxLength": 1000,
+          "type": "string"
+        },
+        "nomor": {
+          "description": "Unik per jenis per tahun",
+          "example": 12,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "nomor_berita": {
+          "description": "Berita Desa, hanya PERKADES/PERMAKADES",
+          "maxLength": 50,
+          "type": "string"
+        },
+        "nomor_dilaporkan": {
+          "example": "1",
+          "maxLength": 50,
+          "type": "string"
+        },
+        "nomor_lembaran": {
+          "description": "Lembaran Desa, hanya PERDES",
+          "maxLength": 50,
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "aktif",
+            "batal"
+          ],
+          "example": "aktif",
+          "type": "string"
+        },
+        "tahun": {
+          "example": 2026,
+          "type": "integer"
+        },
+        "tanggal_berita": {
+          "description": "Hanya PERKADES/PERMAKADES",
+          "type": "string"
+        },
+        "tanggal_dilaporkan": {
+          "example": "2026-12-05",
+          "type": "string"
+        },
+        "tanggal_ditetapkan": {
+          "description": "YYYY-MM-DD; menentukan tahun buku",
+          "example": "2026-12-02",
+          "type": "string"
+        },
+        "tanggal_kesepakatan": {
+          "description": "Hanya PERDES",
+          "example": "2026-11-20",
+          "type": "string"
+        },
+        "tanggal_lembaran": {
+          "description": "Hanya PERDES",
+          "type": "string"
+        },
+        "tentang": {
+          "example": "Pengangkatan PIC Tim Pembina Posyandu",
+          "maxLength": 1000,
+          "type": "string"
+        },
+        "updated_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "updated_by": {
+          "type": "integer"
+        },
+        "uraian": {
+          "maxLength": 1000,
+          "type": "string"
+        }
+      },
+      "required": [
+        "jenis",
+        "nomor",
+        "tanggal_ditetapkan",
+        "tentang"
+      ],
+      "type": "object"
+    },
+    "ProdukHukumBatal": {
+      "properties": {
+        "alasan": {
+          "example": "Salah nomor",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "alasan"
+      ],
+      "type": "object"
+    },
+    "ProdukHukumBulkError": {
+      "properties": {
+        "baris": {
+          "description": "Nomor baris di rows, mulai 1",
+          "example": 3,
+          "type": "integer"
+        },
+        "errors": {
+          "example": {
+            "nomor": "Sudah dipakai"
+          },
+          "type": "object"
+        },
+        "message": {
+          "example": "Nomor 3 tahun 2022 sudah dipakai",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ProdukHukumBulkInput": {
+      "properties": {
+        "dry_run": {
+          "default": 0,
+          "description": "1 = cek saja, tidak disimpan",
+          "type": "integer"
+        },
+        "rows": {
+          "description": "Maks 1000 baris",
+          "items": {
+            "$ref": "#/definitions/ProdukHukumInput"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "rows"
+      ],
+      "type": "object"
+    },
+    "ProdukHukumBulkResult": {
+      "properties": {
+        "errors": {
+          "items": {
+            "$ref": "#/definitions/ProdukHukumBulkError"
+          },
+          "type": "array"
+        },
+        "saved": {
+          "description": "true = semua baris tersimpan; false = tidak ada yang tersimpan",
+          "type": "boolean"
+        },
+        "total": {
+          "example": 9,
+          "type": "integer"
+        },
+        "valid": {
+          "example": 8,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "ProdukHukumBulkResultResponse": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/ProdukHukumBulkResult"
+        },
+        "message": {
+          "example": "Success",
+          "type": "string"
+        },
+        "meta": {
+          "description": "mis. {execution_time_ms}",
+          "type": "object"
+        },
+        "success": {
+          "example": true,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "ProdukHukumInput": {
+      "properties": {
+        "jenis": {
+          "enum": [
+            "KEPUTUSAN",
+            "PERDES",
+            "PERKADES",
+            "PERMAKADES"
+          ],
+          "example": "KEPUTUSAN",
+          "type": "string"
+        },
+        "keterangan": {
+          "maxLength": 1000,
+          "type": "string"
+        },
+        "nomor": {
+          "description": "Unik per jenis per tahun",
+          "example": 12,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "nomor_berita": {
+          "description": "Berita Desa, hanya PERKADES/PERMAKADES",
+          "maxLength": 50,
+          "type": "string"
+        },
+        "nomor_dilaporkan": {
+          "example": "1",
+          "maxLength": 50,
+          "type": "string"
+        },
+        "nomor_lembaran": {
+          "description": "Lembaran Desa, hanya PERDES",
+          "maxLength": 50,
+          "type": "string"
+        },
+        "tanggal_berita": {
+          "description": "Hanya PERKADES/PERMAKADES",
+          "type": "string"
+        },
+        "tanggal_dilaporkan": {
+          "example": "2026-12-05",
+          "type": "string"
+        },
+        "tanggal_ditetapkan": {
+          "description": "YYYY-MM-DD; menentukan tahun buku",
+          "example": "2026-12-02",
+          "type": "string"
+        },
+        "tanggal_kesepakatan": {
+          "description": "Hanya PERDES",
+          "example": "2026-11-20",
+          "type": "string"
+        },
+        "tanggal_lembaran": {
+          "description": "Hanya PERDES",
+          "type": "string"
+        },
+        "tentang": {
+          "example": "Pengangkatan PIC Tim Pembina Posyandu",
+          "maxLength": 1000,
+          "type": "string"
+        },
+        "uraian": {
+          "maxLength": 1000,
+          "type": "string"
+        }
+      },
+      "required": [
+        "jenis",
+        "nomor",
+        "tanggal_ditetapkan",
+        "tentang"
+      ],
+      "type": "object"
+    },
+    "ProdukHukumListResponse": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "items": {
+            "$ref": "#/definitions/ProdukHukum"
+          },
+          "type": "array"
+        },
+        "message": {
+          "example": "Success",
+          "type": "string"
+        },
+        "meta": {
+          "description": "mis. {execution_time_ms}",
+          "type": "object"
+        },
+        "success": {
+          "example": true,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "ProdukHukumNomor": {
+      "properties": {
+        "jenis": {
+          "example": "KEPUTUSAN",
+          "type": "string"
+        },
+        "nomor": {
+          "description": "Nomor terbesar tahun itu + 1 (termasuk yang batal)",
+          "example": 13,
+          "type": "integer"
+        },
+        "tahun": {
+          "example": 2026,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "ProdukHukumNomorResponse": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/ProdukHukumNomor"
+        },
+        "message": {
+          "example": "Success",
+          "type": "string"
+        },
+        "meta": {
+          "description": "mis. {execution_time_ms}",
+          "type": "object"
+        },
+        "success": {
+          "example": true,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "ProdukHukumResponse": {
+      "properties": {
+        "code": {
+          "example": 201,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/ProdukHukum"
+        },
+        "message": {
+          "example": "Success",
+          "type": "string"
+        },
+        "meta": {
+          "description": "mis. {execution_time_ms}",
+          "type": "object"
+        },
+        "success": {
+          "example": true,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
     "RefOption": {
       "properties": {
         "code": {
@@ -4508,8 +4892,8 @@
           "type": "string"
         },
         "surat.format_nomor": {
-          "description": "Token: {klasifikasi} {urut} {kode_desa} {tahun}; {urut} wajib; {klasifikasi} wajib bila cakupan PER_JENIS",
-          "example": "{klasifikasi}/{urut}/{kode_desa}/{tahun}",
+          "description": "Token: {klasifikasi} {urut} {kode_desa} {bulan} (romawi) {tahun}; {urut} wajib; {klasifikasi} wajib bila cakupan PER_JENIS",
+          "example": "{klasifikasi}/{urut}/{kode_desa}/{bulan}/{tahun}",
           "type": "string"
         },
         "surat.kode_desa": {
@@ -4562,8 +4946,8 @@
           "type": "string"
         },
         "surat.format_nomor": {
-          "description": "Token: {klasifikasi} {urut} {kode_desa} {tahun}; {urut} wajib; {klasifikasi} wajib bila cakupan PER_JENIS",
-          "example": "{klasifikasi}/{urut}/{kode_desa}/{tahun}",
+          "description": "Token: {klasifikasi} {urut} {kode_desa} {bulan} (romawi) {tahun}; {urut} wajib; {klasifikasi} wajib bila cakupan PER_JENIS",
+          "example": "{klasifikasi}/{urut}/{kode_desa}/{bulan}/{tahun}",
           "type": "string"
         },
         "surat.kode_desa": {
@@ -7428,6 +7812,39 @@
         {
           "in": "path",
           "name": "path",
+          "required": true,
+          "type": "string"
+        }
+      ]
+    },
+    "/landing/publik/og/berita/{slug}": {
+      "get": {
+        "description": "HTML meta Open Graph satu berita untuk preview link. Nginx karangbongkot.com/berita/<slug>\nmeneruskan ke sini hanya untuk bot (WhatsApp/Facebook/X/Telegram), pengunjung biasa tetap dapat SPA.",
+        "operationId": "get_publik_berita_og",
+        "produces": [
+          "text/html"
+        ],
+        "responses": {
+          "200": {
+            "description": "File text/html"
+          },
+          "404": {
+            "description": "Data tidak ditemukan",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [],
+        "summary": "Akses: publik",
+        "tags": [
+          "landing"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "slug",
           "required": true,
           "type": "string"
         }
@@ -10587,6 +11004,544 @@
         }
       ]
     },
+    "/produk-hukum": {
+      "get": {
+        "description": "view / surat.create. Isi satu buku setahun (termasuk yang batal), tanpa pagination.",
+        "operationId": "get_produk_hukum_list",
+        "parameters": [
+          {
+            "enum": [
+              "keputusan",
+              "peraturan"
+            ],
+            "in": "query",
+            "name": "buku",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "default tahun ini",
+            "in": "query",
+            "name": "tahun",
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sukses",
+            "schema": {
+              "$ref": "#/definitions/ProdukHukumListResponse"
+            }
+          },
+          "400": {
+            "description": "Input tidak valid (format/field wajib)",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Token tidak ada / tidak valid / expired",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Tidak punya akses",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Validasi / aturan bisnis gagal (lihat code & errors)",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "summary": "Akses: surat",
+        "tags": [
+          "produk-hukum"
+        ]
+      },
+      "post": {
+        "description": "terbitkan. Catat nomor baru.",
+        "operationId": "post_produk_hukum_list",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "payload",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ProdukHukumInput"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Sukses",
+            "schema": {
+              "$ref": "#/definitions/ProdukHukumResponse"
+            }
+          },
+          "400": {
+            "description": "Input tidak valid (format/field wajib)",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Token tidak ada / tidak valid / expired",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Tidak punya akses",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Validasi / aturan bisnis gagal (lihat code & errors)",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "summary": "Akses: surat",
+        "tags": [
+          "produk-hukum"
+        ]
+      }
+    },
+    "/produk-hukum/bulk": {
+      "post": {
+        "description": "terbitkan. Impor banyak baris (semua atau tidak sama sekali).\ndry_run=1 hanya memvalidasi. Error per baris ada di data.errors (status tetap 200).",
+        "operationId": "post_produk_hukum_bulk",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "payload",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ProdukHukumBulkInput"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sukses",
+            "schema": {
+              "$ref": "#/definitions/ProdukHukumBulkResultResponse"
+            }
+          },
+          "400": {
+            "description": "Input tidak valid (format/field wajib)",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Token tidak ada / tidak valid / expired",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Tidak punya akses",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Validasi / aturan bisnis gagal (lihat code & errors)",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "summary": "Akses: surat",
+        "tags": [
+          "produk-hukum"
+        ]
+      }
+    },
+    "/produk-hukum/nomor-berikutnya": {
+      "get": {
+        "description": "terbitkan. Usulan nomor berikutnya (belum dipesan sampai disimpan).",
+        "operationId": "get_produk_hukum_nomor",
+        "parameters": [
+          {
+            "enum": [
+              "KEPUTUSAN",
+              "PERDES",
+              "PERKADES",
+              "PERMAKADES"
+            ],
+            "in": "query",
+            "name": "jenis",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "default tahun ini",
+            "in": "query",
+            "name": "tahun",
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sukses",
+            "schema": {
+              "$ref": "#/definitions/ProdukHukumNomorResponse"
+            }
+          },
+          "400": {
+            "description": "Input tidak valid (format/field wajib)",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Token tidak ada / tidak valid / expired",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Tidak punya akses",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Validasi / aturan bisnis gagal (lihat code & errors)",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "summary": "Akses: surat",
+        "tags": [
+          "produk-hukum"
+        ]
+      }
+    },
+    "/produk-hukum/{id_produk_hukum}": {
+      "get": {
+        "description": "view / surat.create. Detail.",
+        "operationId": "get_produk_hukum_detail",
+        "responses": {
+          "200": {
+            "description": "Sukses",
+            "schema": {
+              "$ref": "#/definitions/ProdukHukumResponse"
+            }
+          },
+          "401": {
+            "description": "Token tidak ada / tidak valid / expired",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Tidak punya akses",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Data tidak ditemukan",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "summary": "Akses: surat",
+        "tags": [
+          "produk-hukum"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id_produk_hukum",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "put": {
+        "description": "terbitkan. Ubah data (kirim semua field); ditolak bila sudah batal.",
+        "operationId": "put_produk_hukum_detail",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "payload",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ProdukHukumInput"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sukses",
+            "schema": {
+              "$ref": "#/definitions/ProdukHukumResponse"
+            }
+          },
+          "400": {
+            "description": "Input tidak valid (format/field wajib)",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Token tidak ada / tidak valid / expired",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Tidak punya akses",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Data tidak ditemukan",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Validasi / aturan bisnis gagal (lihat code & errors)",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "summary": "Akses: surat",
+        "tags": [
+          "produk-hukum"
+        ]
+      }
+    },
+    "/produk-hukum/{id_produk_hukum}/batal": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id_produk_hukum",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "post": {
+        "description": "cancel. Batalkan; nomor hangus, tidak dipakai ulang.",
+        "operationId": "post_produk_hukum_batal",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "payload",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ProdukHukumBatal"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sukses",
+            "schema": {
+              "$ref": "#/definitions/ProdukHukumResponse"
+            }
+          },
+          "400": {
+            "description": "Input tidak valid (format/field wajib)",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Token tidak ada / tidak valid / expired",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Tidak punya akses",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Data tidak ditemukan",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Validasi / aturan bisnis gagal (lihat code & errors)",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "summary": "Akses: surat",
+        "tags": [
+          "produk-hukum"
+        ]
+      }
+    },
+    "/produk-hukum/{id_produk_hukum}/pdf": {
+      "delete": {
+        "description": "terbitkan. Hapus PDF (nomor tetap tercatat).",
+        "operationId": "delete_produk_hukum_pdf",
+        "responses": {
+          "200": {
+            "description": "Sukses",
+            "schema": {
+              "$ref": "#/definitions/ProdukHukumResponse"
+            }
+          },
+          "401": {
+            "description": "Token tidak ada / tidak valid / expired",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Tidak punya akses",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Data tidak ditemukan",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Validasi / aturan bisnis gagal (lihat code & errors)",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "summary": "Akses: surat",
+        "tags": [
+          "produk-hukum"
+        ]
+      },
+      "get": {
+        "description": "view / surat.create. Unduh PDF.",
+        "operationId": "get_produk_hukum_pdf",
+        "produces": [
+          "application/pdf"
+        ],
+        "responses": {
+          "200": {
+            "description": "File application/pdf"
+          },
+          "401": {
+            "description": "Token tidak ada / tidak valid / expired",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Tidak punya akses",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Data tidak ditemukan",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "summary": "Akses: surat",
+        "tags": [
+          "produk-hukum"
+        ]
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id_produk_hukum",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "post": {
+        "consumes": [
+          "multipart/form-data"
+        ],
+        "description": "terbitkan. Unggah / ganti PDF (ekspor Word, maks 2 MB).",
+        "operationId": "post_produk_hukum_pdf",
+        "parameters": [
+          {
+            "description": "PDF, maks 2 MB",
+            "in": "formData",
+            "name": "file",
+            "required": true,
+            "type": "file"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sukses",
+            "schema": {
+              "$ref": "#/definitions/ProdukHukumResponse"
+            }
+          },
+          "400": {
+            "description": "Input tidak valid (format/field wajib)",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Token tidak ada / tidak valid / expired",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Tidak punya akses",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Data tidak ditemukan",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "413": {
+            "description": "File terlalu besar",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Validasi / aturan bisnis gagal (lihat code & errors)",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "summary": "Akses: surat",
+        "tags": [
+          "produk-hukum"
+        ]
+      }
+    },
     "/settings": {
       "get": {
         "description": "surat_manage / surat.view / surat.create / jenis_surat.manage. Pengaturan desa & surat.",
@@ -12342,6 +13297,10 @@
     {
       "description": "Surat keluar: draft, isian, lampiran, penandatangan, redaksi, preview",
       "name": "surat"
+    },
+    {
+      "description": "Buku register Keputusan Kepala Desa (A.2) & Peraturan di Desa (A.1)",
+      "name": "produk-hukum"
     },
     {
       "description": "Ringkasan hal yang menunggu tindakan (lonceng & surat di header admin)",
