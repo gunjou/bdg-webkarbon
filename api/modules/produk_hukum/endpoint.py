@@ -1,4 +1,6 @@
 # api/modules/produk_hukum/endpoint.py
+from io import BytesIO
+
 from flask import request, send_file
 from flask_jwt_extended import get_jwt_identity
 from flask_restx import Resource
@@ -42,6 +44,18 @@ class ProdukHukumList(Resource):
     def post(self):
         """Akses: surat.terbitkan. Catat nomor baru."""
         return success(_strip(service.create(request.get_json(), _uid())), "Nomor berhasil didaftarkan", 201)
+
+
+@ns.route("/cetak")
+class ProdukHukumCetak(Resource):
+    @file_doc(ns, mimetype="application/pdf", errors=(400, 401, 403, 422))
+    @ns.expect(buku_parser)
+    @permission_required(VIEW)
+    def get(self):
+        """Akses: surat.view / surat.create. PDF satu buku setahun, siap cetak (header, nomor halaman, nama Kades & Sekdes)."""
+        args = buku_parser.parse_args()
+        pdf, nama = service.cetak(args["buku"], args["tahun"])
+        return send_file(BytesIO(pdf), mimetype="application/pdf", download_name=nama)
 
 
 @ns.route("/nomor-berikutnya")

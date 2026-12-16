@@ -11166,6 +11166,66 @@
         ]
       }
     },
+    "/produk-hukum/cetak": {
+      "get": {
+        "description": "view / surat.create. PDF satu buku setahun, siap cetak (header, nomor halaman, nama Kades & Sekdes).",
+        "operationId": "get_produk_hukum_cetak",
+        "parameters": [
+          {
+            "enum": [
+              "keputusan",
+              "peraturan"
+            ],
+            "in": "query",
+            "name": "buku",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "default tahun ini",
+            "in": "query",
+            "name": "tahun",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/pdf"
+        ],
+        "responses": {
+          "200": {
+            "description": "File application/pdf"
+          },
+          "400": {
+            "description": "Input tidak valid (format/field wajib)",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Token tidak ada / tidak valid / expired",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Tidak punya akses",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "422": {
+            "description": "Validasi / aturan bisnis gagal (lihat code & errors)",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "summary": "Akses: surat",
+        "tags": [
+          "produk-hukum"
+        ]
+      }
+    },
     "/produk-hukum/nomor-berikutnya": {
       "get": {
         "description": "terbitkan. Usulan nomor berikutnya (belum dipesan sampai disimpan).",

@@ -1,5 +1,6 @@
 """Register produk hukum. DB & storage di-mock."""
 import unittest
+from datetime import date
 from unittest.mock import patch
 
 from sqlalchemy.exc import IntegrityError
@@ -79,6 +80,30 @@ class PdfTest(unittest.TestCase):
             with self.assertRaises(ValidationError):
                 service.simpan_pdf(1, isi, 1)
         save.assert_not_called()
+
+
+class CetakTest(unittest.TestCase):
+    ROW = {"jenis": "PERDES", "nomor": 1, "tentang": "<b>APBDes</b>", "uraian": None, "keterangan": None, "status": "batal",
+           "alasan_batal": "Salah", "tanggal_ditetapkan": date(2026, 1, 15), "tanggal_kesepakatan": None, "nomor_dilaporkan": None,
+           "tanggal_dilaporkan": None, "nomor_lembaran": "1", "tanggal_lembaran": date(2026, 1, 16), "nomor_berita": None,
+           "tanggal_berita": None}
+
+    def html(self, buku, pegawai):
+        with patch.object(service.query, "get_buku", return_value=[self.ROW]), \
+                patch.object(service.settings_service.query, "get_values", return_value={}), \
+                patch.object(service.surat_service.query, "get_penandatangan", return_value=pegawai), \
+                patch.object(service, "to_pdf", side_effect=lambda h: h):
+            return service.cetak(buku, 2026)
+
+    def test_nama_pejabat_dan_isi_di_escape(self):
+        html, nama = self.html("peraturan", [{"jabatan": "Kepala Desa", "full_name": "KADES A"}, {"jabatan": "Sekretaris Desa ", "full_name": "SEKDES B"}])
+        for teks in ("KADES A", "SEKDES B", "&lt;b&gt;APBDes", "DIBATALKAN – Salah", "No. 1 Tanggal 16 Januari 2026",
+                     "<title>Buku Peraturan di Desa Karang Bongkot Tahun 2026</title>"):
+            self.assertIn(teks, html)
+        self.assertEqual(nama, "Buku Peraturan di Desa Tahun 2026.pdf")
+
+    def test_pejabat_belum_ada_tetap_bisa_dicetak(self):
+        self.assertEqual(self.html("keputusan", [])[0].count("______________________________</td>"), 2)
 
 
 if __name__ == "__main__":

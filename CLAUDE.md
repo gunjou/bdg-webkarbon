@@ -67,7 +67,8 @@ Arah import satu jalur: `endpoint → service → query`.
   bersama pegawai (validasinya tetap lewat `users.service`). Jika kolom `users` berubah, ubah keduanya.
 - `core/`, `shared/`, `utils/` TIDAK boleh import dari `modules/`.
 - Pengecualian file: `jenis_surat/form.py` & `jenis_surat/render.py` (fungsi murni, tanpa DB) dipakai lewat
-  `jenis_surat.service` (`validate_data`, `render_pdf`, `labels`); modul lain tetap memanggil service-nya.
+  `jenis_surat.service` (`validate_data`, `render_pdf`, `labels`); modul lain tetap memanggil service-nya,
+  kecuali alat PDF umum (`to_pdf`, `FONT_FACE`) yang dipakai `produk_hukum` (cetak buku).
 - Transaksi lintas langkah (penerbitan surat): `query.begin()` + fungsi query yang menerima `conn`
   (`lock` = `SELECT ... FOR UPDATE`). Logika tetap di service; SQL tetap di query.
 - Modul induk dengan sub-modul (mis. `modules/master/jabatan/`): tiap sub-modul berisi 5 file yang sama +
@@ -189,6 +190,6 @@ bentuk `skema_form` / `surat.data` di SCHEMA.md §4. Yang wajib dijaga saat meng
   client (`endpoint._strip`); unduh lewat endpoint yang dicek permission-nya.
 - **Pengaturan**: key desa/surat hanya yang ada di `settings.service.REGISTRY` (default di kode).
 - Rencana (JANGAN dibuat tanpa diminta): pengesahan di sistem (`diajukan/ditolak/disahkan`, QR, `surat.sign`),
-  ekspor PDF agenda/register.
+  ekspor PDF agenda/register surat (buku `produk_hukum` sudah: `GET /produk-hukum/cetak`).
 - Impor penduduk: `POST /penduduk/bulk` (`penduduk.service.bulk`), maks 10000 baris, semua atau tidak sama sekali.
   NIK `9999999999999999` = NIK sementara, boleh ganda (`NIK_SEMENTARA`, index unik di migrasi 013).

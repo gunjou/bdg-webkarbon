@@ -357,6 +357,7 @@ Baca: `surat.view`/`surat.create`; tulis: `surat.terbitkan`; batal: `surat.cance
 | Endpoint | Fungsi |
 |---|---|
 | `GET /produk-hukum?buku=keputusan\|peraturan&tahun=` | Isi buku setahun (termasuk `status: "batal"`), sudah urut, tanpa pagination |
+| `GET /produk-hukum/cetak?buku=&tahun=` | PDF buku setahun siap cetak: header/footer resmi, nomor halaman, nama Kades & Sekdes dari data pegawai |
 | `GET /produk-hukum/nomor-berikutnya?jenis=&tahun=` | Usulan nomor; baru terpakai setelah disimpan |
 | `POST /produk-hukum`, `GET/PUT /produk-hukum/{id}` | Catat / ubah. `jenis`: `KEPUTUSAN`, `PERDES`, `PERKADES`, `PERMAKADES`. PUT kirim semua field |
 | `POST /produk-hukum/{id}/batal` `{alasan}` | Nomor hangus & baris terkunci |

@@ -11,9 +11,13 @@ from datetime import date
 from sqlalchemy.exc import IntegrityError
 
 from api.core.storage import delete_file, full_path, save_file
+from api.modules.jenis_surat.render import to_pdf
+from api.modules.settings import service as settings_service
+from api.modules.surat import service as surat_service
 from api.shared.exceptions import NotFoundError, ValidationError
 from api.utils.datetime import get_wita
 from . import query
+from .cetak import JUDUL, render_buku
 
 BUKU = {"keputusan": ("KEPUTUSAN",), "peraturan": ("PERDES", "PERKADES", "PERMAKADES")}
 JENIS = {j for jenis in BUKU.values() for j in jenis}
@@ -73,6 +77,18 @@ def _simpan(fn, data):
 
 def buku(nama, tahun=None):
     return query.get_buku(BUKU[nama], _tahun(tahun))
+
+
+def cetak(nama, tahun=None):
+    """(PDF buku setahun, nama file). Nama Kades & Sekdes dari data pegawai (sumber yang sama dengan penandatangan surat)."""
+    tahun = _tahun(tahun)
+    cfg = settings_service.get_all()
+    pejabat = {}
+    for p in surat_service.list_penandatangan():
+        pejabat.setdefault(p["jabatan"].strip().lower(), p["full_name"])
+    html = render_buku(buku=nama, tahun=tahun, rows=query.get_buku(BUKU[nama], tahun), settings=cfg,
+                       kades=pejabat.get("kepala desa"), sekdes=pejabat.get("sekretaris desa"), waktu=get_wita())
+    return to_pdf(html), f"{JUDUL[nama][1]} Tahun {tahun}.pdf"
 
 
 def nomor_berikutnya(jenis, tahun=None):
