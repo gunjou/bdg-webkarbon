@@ -11,7 +11,7 @@ Skema tabel & role: lihat [SCHEMA.md](SCHEMA.md). Sumber kebenaran skema: `migra
 ```
 migrations/            SQL berurutan (001_, 002_, ...). Dijalankan manual dengan psql. Di root, bukan di api/.
 docs/                  openapi.json (hasil generate, di-commit) + API_GUIDE.md (panduan frontend)
-scripts/               export_openapi.py
+scripts/               export_openapi.py, seed_produk_hukum.py (data uji buku; `--hapus` membersihkan)
 uploads/               file upload (di-ignore git), lokasi dari UPLOAD_DIR
 api/
 ├── __init__.py        hanya merakit app: Flask, JWT, Api, handler, daftar namespace modul
@@ -45,7 +45,7 @@ api/
     ├── settings/      pengaturan desa & surat (REGISTRY key + default), logo kop
     ├── jenis_surat/   cetakan surat; + form.py (validasi isian surat) & render.py (HTML/PDF surat)
     ├── surat/         draft → terbit → perbaikan/arsip/batal/pengganti, agenda & register
-    ├── produk_hukum/  buku register Keputusan Kades (A.2) & Peraturan di Desa (A.1): nomor + PDF opsional, impor bulk
+    ├── produk_hukum/  buku register Keputusan Kades (A.2) & Peraturan di Desa (A.1): nomor + PDF opsional, impor bulk, cetak.py (HTML cetak buku)
     └── landing/       website desa: konten (settings 'landing.konten'), perangkat, potensi, berita + endpoint publik /landing/publik
 ```
 

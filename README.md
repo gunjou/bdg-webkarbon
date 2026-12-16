@@ -19,7 +19,7 @@ Flask · flask-restx · flask-jwt-extended · SQLAlchemy Core (raw SQL) · Postg
 | settings | `/settings` | pengaturan desa (kop surat, logo) & penomoran surat                   |
 | jenis-surat | `/jenis-surat` | cetakan surat: skema form, redaksi, placeholder, preview PDF, duplikat |
 | surat   | `/surat`    | draft, lampiran, penandatangan, terbit nomor, perbaikan, arsip, batal, pengganti, agenda & register |
-| produk_hukum | `/produk-hukum` | buku register Keputusan Kades & Peraturan di Desa: nomor, PDF opsional, batal, impor |
+| produk_hukum | `/produk-hukum` | buku register Keputusan Kades & Peraturan di Desa: nomor, PDF opsional, batal, impor, cetak PDF |
 
 ## Setup
 
@@ -112,11 +112,11 @@ api/
 ├── shared/    exceptions, response, error handler, docs
 ├── utils/     fungsi murni (waktu WITA, wajah, geo, template surat, ...)
 ├── assets/    logo kop & font PDF (ikut repo)
-└── modules/   auth, users, pegawai, presensi, absensi, master/*, penduduk, settings, jenis_surat, surat
+└── modules/   auth, users, pegawai, presensi, absensi, master/*, penduduk, settings, jenis_surat, surat, produk_hukum, landing
 migrations/    SQL berurutan
 tests/         unittest (DB di-mock): venv/bin/python -m unittest discover -s tests
 docs/          openapi.json + API_GUIDE.md
-scripts/       export_openapi.py
+scripts/       export_openapi.py, seed_produk_hukum.py (data uji buku; --hapus membersihkan)
 ```
 
 Pola tiap modul: `endpoint → service → query`. Konvensi lengkap (respons, error, waktu WITA, DB) ada di [CLAUDE.md](CLAUDE.md).
