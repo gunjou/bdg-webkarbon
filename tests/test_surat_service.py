@@ -109,7 +109,7 @@ class MengetahuiTest(Base):
         self.assertEqual(service._mengetahui({"mengetahui": {}}, None), {"jabatan": "", "nama": "", "nip": ""})
 
     def test_tidak_valid(self):
-        for m in ("x", {"nama": 5}, {"nip": "1" * 31}):
+        for m in ("x", {"nama": 5}, {"nip": "1" * 31}, {"nip": "1970", "nama": " "}):
             with self.subTest(m), self.assertRaises(ValidationError):
                 service._mengetahui({"mengetahui": m}, None)
 

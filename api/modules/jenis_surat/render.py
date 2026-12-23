@@ -199,7 +199,9 @@ body { font-family: "Surat Serif", serif; font-size: 12pt; line-height: 1.5; col
 .ttd.dua table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .ttd.dua td { padding: 0 2mm; vertical-align: top; }
 .ttd.dua .kiri { white-space: normal; }
-.ttd.dua .nama span { display: inline-block; border-bottom: 1px solid #000; line-height: 1.2; }
+/* garis bawah hanya untuk nama ber-NIP, atau garis kosong untuk ditulis tangan */
+.ttd.dua .nama span { display: inline-block; line-height: 1.2; }
+.ttd.dua .nama .garis { border-bottom: 1px solid #000; }
 .ttd.dua .nama .kosong { width: 60mm; }
 .watermark { position: fixed; top: 38%; left: 0; width: 100%; text-align: center; font-size: 110pt; font-weight: bold;
              color: rgba(200, 0, 0, 0.13); transform: rotate(-35deg); z-index: -1; }
@@ -261,9 +263,9 @@ body { font-family: "Surat Serif", serif; font-size: 12pt; line-height: 1.5; col
 <div class="ttd dua"><table>
   <tr><td class="kiri"><div>Mengetahui,</div><div>{{ mengetahui.jabatan or "...................................." }}</div></td>
     <td>{{ pejabat }}</td></tr>
-  <tr><td class="kiri"><div class="nama">{% if mengetahui.nama %}<span>{{ mengetahui.nama }}</span>{% else %}<span class="kosong">&nbsp;</span>{% endif %}</div>
+  <tr><td class="kiri"><div class="nama">{% if mengetahui.nama %}<span{% if mengetahui.nip %} class="garis"{% endif %}>{{ mengetahui.nama }}</span>{% else %}<span class="garis kosong">&nbsp;</span>{% endif %}</div>
       {% if mengetahui.nip %}<div>NIP. {{ mengetahui.nip }}</div>{% endif %}</td>
-    <td><div class="nama"><span>{{ nama_pejabat }}</span></div>{{ nip_pejabat }}</td></tr>
+    <td><div class="nama"><span{% if ttd.nip %} class="garis"{% endif %}>{{ nama_pejabat }}</span></div>{{ nip_pejabat }}</td></tr>
 </table></div>
 {% else %}
 <div class="ttd">

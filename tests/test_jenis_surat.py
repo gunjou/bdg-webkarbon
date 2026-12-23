@@ -133,8 +133,12 @@ class MengetahuiRenderTest(unittest.TestCase):
         for teks in ("Mengetahui,", "Camat", "&lt;b&gt;Ani&lt;/b&gt;", "Muldan"):
             self.assertIn(teks, tanpa_nip)
         self.assertNotIn("NIP.", tanpa_nip)
-        self.assertIn("NIP. 1970", self.html({"jabatan": "Camat", "nama": "Ani", "nip": "1970"}))
-        self.assertIn('class="kosong"', self.html({"jabatan": "", "nama": "", "nip": ""}))
+        self.assertNotIn("garis\"", tanpa_nip.split('class="ttd')[1])  # termasuk nama Kepala Desa tanpa NIP
+        ber_nip = self.html({"jabatan": "Camat", "nama": "Ani", "nip": "1970"})
+        self.assertIn('<span class="garis">Ani</span>', ber_nip)
+        self.assertIn("<span>Muldan</span>", ber_nip)
+        self.assertIn("NIP. 1970", ber_nip)
+        self.assertIn('class="garis kosong"', self.html({"jabatan": "", "nama": "", "nip": ""}))
 
 
 class SeedTest(unittest.TestCase):

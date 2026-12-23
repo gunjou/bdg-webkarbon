@@ -40,7 +40,7 @@ class NullableRaw(fields.Raw):
 
 MENGETAHUI_EXAMPLE = {"jabatan": "Camat Labuapi", "nama": "Nama Lengkap", "nip": ""}
 MENGETAHUI_DESC = ("Pihak Mengetahui (kiri tanda tangan): {jabatan, nama, nip}, semua boleh kosong; jabatan/nama kosong = "
-                   "titik-titik/garis, nip kosong = tidak dicetak. null = tanpa Mengetahui")
+                   "titik-titik/garis, nip kosong = tidak dicetak, nip tanpa nama = 422. null = tanpa Mengetahui")
 
 surat_update = ns.model("SuratUpdate", {
     "data": fields.Raw(required=True, example=DATA_EXAMPLE, description=DATA_DESC + " Dikirim lengkap (menimpa)."),

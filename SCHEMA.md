@@ -225,7 +225,7 @@ bila penerbitan gagal. Nomor surat yang dibatalkan tetap hangus.
 | lampiran | `[{"id", "nama", "path", "mimetype"}]` (pdf/jpg/png) |
 | id_penandatangan, atas_nama | pegawai (jabatan `can_sign = 1`); `atas_nama = 1` bila bukan Kepala Desa → dicetak "a.n. Kepala Desa ..." |
 | data_penandatangan | snapshot `{id_pegawai, nama, jabatan, nip, atas_nama}` saat terbit/perbaikan |
-| mengetahui | JSONB `{jabatan, nama, nip}` diketik manual; NULL = tanpa Mengetahui. Jabatan/nama kosong = titik-titik/garis, NIP kosong = tidak dicetak |
+| mengetahui | JSONB `{jabatan, nama, nip}` diketik manual; NULL = tanpa Mengetahui. Jabatan/nama kosong = titik-titik/garis, NIP kosong = tidak dicetak, NIP tanpa nama ditolak |
 | diterbitkan_oleh, diterbitkan_pada | |
 | pdf_path | PDF hasil sistem (`uploads/surat/pdf/`) |
 | arsip_path | scan bertanda tangan & berstempel (`uploads/surat/arsip/`); terisi = surat terkunci |
