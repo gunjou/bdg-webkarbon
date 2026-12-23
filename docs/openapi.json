@@ -5071,7 +5071,7 @@
           "type": "array"
         },
         "mengetahui": {
-          "description": "Pihak Mengetahui (kiri tanda tangan): {jabatan, nama, nip}, semua boleh kosong; jabatan/nama kosong = titik-titik/garis, nip kosong = tidak dicetak, nip tanpa nama = 422. null = tanpa Mengetahui",
+          "description": "Pihak Mengetahui (kiri tanda tangan): {jabatan, nama, nip}, semua boleh kosong; nama kosong = garis, jabatan/nip kosong = tidak dicetak, nip tanpa nama = 422. null = tanpa Mengetahui",
           "example": {
             "jabatan": "Camat Labuapi",
             "nama": "Nama Lengkap",
@@ -5229,7 +5229,7 @@
           "type": "integer"
         },
         "mengetahui": {
-          "description": "Pihak Mengetahui (kiri tanda tangan): {jabatan, nama, nip}, semua boleh kosong; jabatan/nama kosong = titik-titik/garis, nip kosong = tidak dicetak, nip tanpa nama = 422. null = tanpa Mengetahui; tidak dikirim = tetap",
+          "description": "Pihak Mengetahui (kiri tanda tangan): {jabatan, nama, nip}, semua boleh kosong; nama kosong = garis, jabatan/nip kosong = tidak dicetak, nip tanpa nama = 422. null = tanpa Mengetahui; tidak dikirim = tetap",
           "example": {
             "jabatan": "Camat Labuapi",
             "nama": "Nama Lengkap",
@@ -5427,7 +5427,7 @@
           ]
         },
         "mengetahui": {
-          "description": "Pihak Mengetahui (kiri tanda tangan): {jabatan, nama, nip}, semua boleh kosong; jabatan/nama kosong = titik-titik/garis, nip kosong = tidak dicetak, nip tanpa nama = 422. null = tanpa Mengetahui; tidak dikirim = tetap",
+          "description": "Pihak Mengetahui (kiri tanda tangan): {jabatan, nama, nip}, semua boleh kosong; nama kosong = garis, jabatan/nip kosong = tidak dicetak, nip tanpa nama = 422. null = tanpa Mengetahui; tidak dikirim = tetap",
           "example": {
             "jabatan": "Camat Labuapi",
             "nama": "Nama Lengkap",

@@ -199,10 +199,12 @@ body { font-family: "Surat Serif", serif; font-size: 12pt; line-height: 1.5; col
 .ttd.dua table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .ttd.dua td { padding: 0 2mm; vertical-align: top; }
 .ttd.dua .kiri { white-space: normal; }
-/* garis bawah hanya untuk nama ber-NIP, atau garis kosong untuk ditulis tangan */
-.ttd.dua .nama span { display: inline-block; line-height: 1.2; }
-.ttd.dua .nama .garis { border-bottom: 1px solid #000; }
-.ttd.dua .nama .kosong { width: 60mm; }
+/* blok selebar isi terpanjang (nama / NIP), jadi garis di bawah nama sepanjang baris NIP;
+   garis hanya untuk nama ber-NIP, atau garis kosong untuk ditulis tangan */
+.ttd.dua .blok { display: table; margin: 72px auto 0; }
+.ttd.dua .nama { margin: 0; line-height: 1.2; }
+.ttd.dua .garis { border-bottom: 1px solid #000; }
+.ttd.dua .kosong { width: 60mm; }
 .watermark { position: fixed; top: 38%; left: 0; width: 100%; text-align: center; font-size: 110pt; font-weight: bold;
              color: rgba(200, 0, 0, 0.13); transform: rotate(-35deg); z-index: -1; }
 </style></head><body>
@@ -258,20 +260,20 @@ body { font-family: "Surat Serif", serif; font-size: 12pt; line-height: 1.5; col
   {% else %}<div>Kepala Desa {{ desa.nama | title }}</div>{% endif %}
 {% endset %}
 {% set nama_pejabat = ttd.nama or "...................................." %}
-{% set nip_pejabat %}{% if ttd.nip %}<div>NIP. {{ ttd.nip }}</div>{% endif %}{% endset %}
+{% macro blok(nama, nip) %}<div class="blok">
+  {% if nama %}<div class="nama{% if nip %} garis{% endif %}">{{ nama }}</div>{% else %}<div class="nama garis kosong">&nbsp;</div>{% endif %}
+  {% if nip %}<div>NIP. {{ nip }}</div>{% endif %}</div>{% endmacro %}
 {% if mengetahui %}
 <div class="ttd dua"><table>
-  <tr><td class="kiri"><div>Mengetahui,</div><div>{{ mengetahui.jabatan or "...................................." }}</div></td>
+  <tr><td class="kiri"><div>Mengetahui,</div>{% if mengetahui.jabatan %}<div>{{ mengetahui.jabatan }}</div>{% endif %}</td>
     <td>{{ pejabat }}</td></tr>
-  <tr><td class="kiri"><div class="nama">{% if mengetahui.nama %}<span{% if mengetahui.nip %} class="garis"{% endif %}>{{ mengetahui.nama }}</span>{% else %}<span class="garis kosong">&nbsp;</span>{% endif %}</div>
-      {% if mengetahui.nip %}<div>NIP. {{ mengetahui.nip }}</div>{% endif %}</td>
-    <td><div class="nama"><span{% if ttd.nip %} class="garis"{% endif %}>{{ nama_pejabat }}</span></div>{{ nip_pejabat }}</td></tr>
+  <tr><td class="kiri">{{ blok(mengetahui.nama, mengetahui.nip) }}</td><td>{{ blok(nama_pejabat, ttd.nip) }}</td></tr>
 </table></div>
 {% else %}
 <div class="ttd">
   {{ pejabat }}
   <div class="nama">{{ nama_pejabat }}</div>
-  {{ nip_pejabat }}
+  {% if ttd.nip %}<div>NIP. {{ ttd.nip }}</div>{% endif %}
 </div>
 {% endif %}
 {% if tembusan %}<div class="tembusan">Tembusan:<ol>{% for t in tembusan %}<li>{{ t }}</li>{% endfor %}</ol></div>{% endif %}

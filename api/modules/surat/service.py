@@ -7,8 +7,8 @@
   Pemohon utama = section penduduk pertama -> nama_pemohon, nik_pemohon, id_penduduk (bila dipilih dari tabel
   penduduk; harus ada). Pemohon manual TIDAK masuk ke tabel penduduk.
 - Penandatangan: pegawai aktif dengan jabatan aktif can_sign = 1. atas_nama = 1 bila jabatannya bukan Kepala Desa.
-- Mengetahui (opsional, diketik manual): {jabatan, nama, nip} atau NULL. Jabatan/nama kosong = titik-titik/garis untuk
-  ditulis tangan; NIP kosong = tidak dicetak; NIP tanpa nama ditolak. Nama bergaris bawah hanya bila ber-NIP
+- Mengetahui (opsional, diketik manual): {jabatan, nama, nip} atau NULL. Nama kosong = garis untuk ditulis tangan;
+  jabatan/NIP kosong = tidak dicetak; NIP tanpa nama ditolak. Nama bergaris bawah (sepanjang NIP) hanya bila ber-NIP
   (berlaku juga untuk nama penandatangan di surat ber-Mengetahui). Tidak dikirim = tetap, null = dihapus. Ikut disalin ke surat pengganti.
 - Redaksi per surat (permission surat.edit_redaksi): disanitasi & dicek terhadap skema surat ini; redaksi_diubah = 1.
   "Kembalikan" = salin template jenis surat terkini bila masih cocok dengan skema surat ini.
