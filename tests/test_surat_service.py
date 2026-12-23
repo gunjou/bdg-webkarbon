@@ -23,7 +23,7 @@ def row(**kw):
             "judul": "SKBM", "status": "draft", "skema_form": SKEMA, "redaksi": "<p>{{ keperluan }}</p>",
             "redaksi_diubah": 0, "data": DATA, "id_penandatangan": 2, "atas_nama": 1, "nomor_surat": None,
             "tanggal_surat": None, "pdf_path": None, "arsip_path": None, "id_penduduk": None,
-            "nama_pemohon": "GUGUN", "nik_pemohon": None, "versi_template": 1}
+            "nama_pemohon": "GUGUN", "nik_pemohon": None, "versi_template": 1, "mengetahui": None}
     return {**base, **kw}
 
 
@@ -97,6 +97,42 @@ class TerbitTest(Base):
         with self.lock(), patch.object(service.query, "set_terbit") as st, self.assertRaises(ValidationError):
             service.terbitkan(1, 9)
         st.assert_not_called()
+
+
+class MengetahuiTest(Base):
+    M = {"jabatan": "Camat Labuapi", "nama": "Ani", "nip": ""}
+
+    def test_tetap_hapus_dan_rapikan(self):
+        self.assertEqual(service._mengetahui({}, self.M), self.M)
+        self.assertIsNone(service._mengetahui({"mengetahui": None}, self.M))
+        self.assertEqual(service._mengetahui({"mengetahui": {"jabatan": " Camat Labuapi ", "nama": "Ani", "nip": None}}, None), self.M)
+        self.assertEqual(service._mengetahui({"mengetahui": {}}, None), {"jabatan": "", "nama": "", "nip": ""})
+
+    def test_tidak_valid(self):
+        for m in ("x", {"nama": 5}, {"nip": "1" * 31}):
+            with self.subTest(m), self.assertRaises(ValidationError):
+                service._mengetahui({"mengetahui": m}, None)
+
+    def test_simpan_draft(self):
+        with patch.object(service.query, "update_draft", return_value=1) as ud:
+            service.update(1, {"data": DATA, "mengetahui": self.M}, 9)
+        self.assertEqual(ud.call_args.args[1]["mengetahui"], self.M)
+
+    def test_terbit_perbaiki_pengganti(self):
+        with self.lock(mengetahui=self.M), patch.object(service.query, "set_terbit"):
+            service.terbitkan(1, 9)
+        self.assertEqual(self.m["render_pdf"].call_args.kwargs["mengetahui"], self.M)
+        with self.lock(**PerbaikiArsipBatalTest.TERBIT, mengetahui=self.M), \
+                patch.object(service.query, "set_perbaikan") as sp:
+            service.perbaiki(1, {"catatan": "x", "mengetahui": None}, False, 9)
+        self.assertIsNone(sp.call_args.args[2]["mengetahui"])
+        self.assertIsNone(self.m["render_pdf"].call_args.kwargs["mengetahui"])
+        with self.lock(status="dibatalkan", nomor_surat="1", mengetahui=self.M), \
+                patch.object(service.query, "find_pengganti", return_value=None), \
+                patch.object(service.query, "insert_pengganti", return_value=2) as ins, \
+                patch.object(service.query, "add_riwayat"):
+            service.buat_pengganti(1, 9)
+        self.assertEqual(ins.call_args.args[1]["mengetahui"], self.M)
 
 
 class PerbaikiArsipBatalTest(Base):

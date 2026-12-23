@@ -194,6 +194,13 @@ body { font-family: "Surat Serif", serif; font-size: 12pt; line-height: 1.5; col
 .daftar td, .daftar th { border: 1px solid #000; padding: 1px 5px; }
 .ttd { margin: 20px 0 0 50%; text-align: center; line-height: 1.3; page-break-inside: avoid; white-space: nowrap; }
 .ttd .nama { margin-top: 72px; font-weight: bold; text-transform: uppercase; }
+/* dua kolom: Mengetahui (kiri) & Kepala Desa (kanan); baris nama satu <tr> agar selalu sejajar */
+.ttd.dua { margin-left: 0; }
+.ttd.dua table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.ttd.dua td { padding: 0 2mm; vertical-align: top; }
+.ttd.dua .kiri { white-space: normal; }
+.ttd.dua .nama span { display: inline-block; border-bottom: 1px solid #000; line-height: 1.2; }
+.ttd.dua .nama .kosong { width: 60mm; }
 .watermark { position: fixed; top: 38%; left: 0; width: 100%; text-align: center; font-size: 110pt; font-weight: bold;
              color: rgba(200, 0, 0, 0.13); transform: rotate(-35deg); z-index: -1; }
 </style></head><body>
@@ -243,13 +250,28 @@ body { font-family: "Surat Serif", serif; font-size: 12pt; line-height: 1.5; col
 <p class="nomor">NOMOR : {{ nomor or "......................................" }}</p>
 <div class="isi">{{ isi }}</div>
 {% endif %}
-<div class="ttd">
+{% set pejabat %}
   {% if layout != "dinas" %}<div>{{ tgl }}</div>{% endif %}
   {% if ttd.atas_nama %}<div>a.n. Kepala Desa {{ desa.nama | title }}</div><div>{{ ttd.jabatan }}</div>
   {% else %}<div>Kepala Desa {{ desa.nama | title }}</div>{% endif %}
-  <div class="nama">{{ ttd.nama or "...................................." }}</div>
-  {% if ttd.nip %}<div>NIP. {{ ttd.nip }}</div>{% endif %}
+{% endset %}
+{% set nama_pejabat = ttd.nama or "...................................." %}
+{% set nip_pejabat %}{% if ttd.nip %}<div>NIP. {{ ttd.nip }}</div>{% endif %}{% endset %}
+{% if mengetahui %}
+<div class="ttd dua"><table>
+  <tr><td class="kiri"><div>Mengetahui,</div><div>{{ mengetahui.jabatan or "...................................." }}</div></td>
+    <td>{{ pejabat }}</td></tr>
+  <tr><td class="kiri"><div class="nama">{% if mengetahui.nama %}<span>{{ mengetahui.nama }}</span>{% else %}<span class="kosong">&nbsp;</span>{% endif %}</div>
+      {% if mengetahui.nip %}<div>NIP. {{ mengetahui.nip }}</div>{% endif %}</td>
+    <td><div class="nama"><span>{{ nama_pejabat }}</span></div>{{ nip_pejabat }}</td></tr>
+</table></div>
+{% else %}
+<div class="ttd">
+  {{ pejabat }}
+  <div class="nama">{{ nama_pejabat }}</div>
+  {{ nip_pejabat }}
 </div>
+{% endif %}
 {% if tembusan %}<div class="tembusan">Tembusan:<ol>{% for t in tembusan %}<li>{{ t }}</li>{% endfor %}</ol></div>{% endif %}
 </body></html>""")
 
@@ -267,9 +289,9 @@ def logo_kiri_uri(data=None):
 
 
 def render_html(*, judul, redaksi, skema, data, labels, settings, logo=None, logo_kiri=None, nomor=None, tanggal=None,
-                penandatangan=None, watermark=None):
+                penandatangan=None, mengetahui=None, watermark=None):
     """logo = bytes PNG logo desa upload atau None (pakai logo desa bawaan); logo_kiri sama, bawaan logo kabupaten; penandatangan = {nama, jabatan, nip, atas_nama};
-    tanggal = date/ISO; watermark mis. 'DRAF' / 'DIBATALKAN'."""
+    mengetahui = {jabatan, nama, nip} atau None (tanpa kolom Mengetahui); tanggal = date/ISO; watermark mis. 'DRAF' / 'DIBATALKAN'."""
     desa = {k: settings.get(f"desa.{k}") or "" for k in ("nama", "kecamatan", "kabupaten", "alamat", "email", "website")}
     ctx = build_context(skema, data, labels, desa)
     layout = skema.get("layout") if skema.get("layout") in ("dinas", "pengantar") else "keterangan"
@@ -278,6 +300,7 @@ def render_html(*, judul, redaksi, skema, data, labels, settings, logo=None, log
         layout=layout, f=ctx, tembusan=tembusan,
         kertas=KERTAS.get(settings.get("surat.ukuran_kertas"), KERTAS["F4"]),
         font_face=Markup(FONT_FACE), desa=desa, judul=judul, nomor=nomor, tanggal=tgl_indo(tanggal), ttd=penandatangan or {},
+        mengetahui=mengetahui,
         watermark=watermark, isi=render_isi(redaksi, skema, data, labels, desa, penandatangan, ctx), logo=logo_uri(logo), logo_kab=logo_kiri_uri(logo_kiri),
     )
 

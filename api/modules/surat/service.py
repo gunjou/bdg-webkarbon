@@ -7,6 +7,8 @@
   Pemohon utama = section penduduk pertama -> nama_pemohon, nik_pemohon, id_penduduk (bila dipilih dari tabel
   penduduk; harus ada). Pemohon manual TIDAK masuk ke tabel penduduk.
 - Penandatangan: pegawai aktif dengan jabatan aktif can_sign = 1. atas_nama = 1 bila jabatannya bukan Kepala Desa.
+- Mengetahui (opsional, diketik manual): {jabatan, nama, nip} atau NULL. Jabatan/nama kosong = titik-titik/garis untuk
+  ditulis tangan; NIP kosong = tidak dicetak. Tidak dikirim = tetap, null = dihapus. Ikut disalin ke surat pengganti.
 - Redaksi per surat (permission surat.edit_redaksi): disanitasi & dicek terhadap skema surat ini; redaksi_diubah = 1.
   "Kembalikan" = salin template jenis surat terkini bila masih cocok dengan skema surat ini.
 - Lampiran: pdf/jpg/png, boleh ditambah/dihapus selama surat belum batal & belum diarsip.
@@ -18,7 +20,7 @@
 - Upload scan arsip (bertanda tangan & berstempel) -> surat terkunci dari perbaikan.
 - Batal (draft / diterbitkan, alasan wajib): nomor tetap melekat & hangus; counter tidak pernah mundur.
 - Surat pengganti: dari surat dibatalkan yang sudah bernomor; draft baru menyalin skema, redaksi, isian &
-  penandatangan surat lama (lampiran tidak), id_surat_diganti -> surat lama. Nomor baru didapat saat diterbitkan.
+  penandatangan & mengetahui surat lama (lampiran tidak), id_surat_diganti -> surat lama. Nomor baru didapat saat diterbitkan.
 - Pengesahan di sistem (rencana): cukup panggil terbitkan_nomor dari langkah "sahkan"."""
 import os
 from datetime import date
@@ -32,6 +34,7 @@ from api.shared.exceptions import ForbiddenError, NotFoundError, ValidationError
 from . import query
 
 MAX_LIMIT = 200
+MENGETAHUI_MAKS = {"jabatan": 100, "nama": 150, "nip": 30}
 JABATAN_KADES = "kepala desa"
 LAMPIRAN_TYPES = {b"%PDF": ("pdf", "application/pdf"), b"\xff\xd8\xff": ("jpg", "image/jpeg"),
                   b"\x89PNG": ("png", "image/png")}
@@ -92,6 +95,27 @@ def _penandatangan(id_pegawai):
     return rows[0]["id_pegawai"], 0 if rows[0]["jabatan"].strip().lower() == JABATAN_KADES else 1
 
 
+def _mengetahui(data, lama):
+    """Nilai baru kolom mengetahui: tidak dikirim = lama, null = tanpa Mengetahui."""
+    if "mengetahui" not in data:
+        return lama
+    m = data["mengetahui"]
+    if m is None:
+        return None
+    if not isinstance(m, dict):
+        raise ValidationError("Mengetahui tidak valid", {"mengetahui": "Harus objek {jabatan, nama, nip}"})
+    clean, errors = {}, {}
+    for k, maks in MENGETAHUI_MAKS.items():
+        v = m.get(k) or ""
+        if not isinstance(v, str) or len(v.strip()) > maks:
+            errors[f"mengetahui.{k}"] = f"Teks maksimal {maks} karakter"
+        else:
+            clean[k] = v.strip()
+    if errors:
+        raise ValidationError("Mengetahui tidak valid", errors)
+    return clean
+
+
 def _isian(skema, data):
     """Validasi data (format) + kolom pemohon utama."""
     clean = jenis_surat_service.validate_data(skema, data)
@@ -121,7 +145,8 @@ def update(id_surat, data, id_user):
     clean, pemohon = _isian(row["skema_form"], data.get("data"))
     id_ttd, atas_nama = _penandatangan(data.get("id_penandatangan"))
     if not query.update_draft(id_surat, {**pemohon, "data": clean, "id_penandatangan": id_ttd,
-                                         "atas_nama": atas_nama}, id_user):
+                                         "atas_nama": atas_nama,
+                                         "mengetahui": _mengetahui(data, row["mengetahui"])}, id_user):
         raise ValidationError("Surat sudah tidak berstatus draft")
     return get(id_surat)
 
@@ -200,7 +225,7 @@ def preview(id_surat):
         ttd = p and {"nama": p["full_name"], "jabatan": p["jabatan"], "nip": p["nip"], "atas_nama": row["atas_nama"]}
     return jenis_surat_service.render_pdf(
         judul=row["judul"], redaksi=row["redaksi"], skema=row["skema_form"], data=row["data"],
-        nomor=row["nomor_surat"], tanggal=row["tanggal_surat"], penandatangan=ttd,
+        nomor=row["nomor_surat"], tanggal=row["tanggal_surat"], penandatangan=ttd, mengetahui=row["mengetahui"],
         watermark=WATERMARK.get(row["status"]))
 
 
@@ -240,9 +265,9 @@ def terbitkan_nomor(conn, id_surat, tanggal):
     return urut, nomor
 
 
-def _render_simpan(row, data, redaksi, nomor, tanggal, ttd):
+def _render_simpan(row, data, redaksi, nomor, tanggal, ttd, mengetahui):
     pdf = jenis_surat_service.render_pdf(judul=row["judul"], redaksi=redaksi, skema=row["skema_form"], data=data,
-                                         nomor=nomor, tanggal=tanggal, penandatangan=ttd)
+                                         nomor=nomor, tanggal=tanggal, penandatangan=ttd, mengetahui=mengetahui)
     return save_file(pdf, "surat/pdf", "pdf")
 
 
@@ -258,7 +283,7 @@ def terbitkan(id_surat, id_user):
             id_ttd, atas_nama, ttd = _snapshot_ttd(row["id_penandatangan"])
             tanggal = get_wita().date()
             urut, nomor = terbitkan_nomor(conn, id_surat, tanggal)
-            pdf_path = _render_simpan(row, data, row["redaksi"], nomor, tanggal, ttd)
+            pdf_path = _render_simpan(row, data, row["redaksi"], nomor, tanggal, ttd, row["mengetahui"])
             query.set_terbit(conn, id_surat, {
                 "nomor_surat": nomor, "nomor_urut": urut, "tanggal_surat": tanggal, "data": data,
                 "data_penandatangan": ttd, "id_penandatangan": id_ttd, "atas_nama": atas_nama, "pdf_path": pdf_path,
@@ -277,7 +302,7 @@ def _terbit_terbuka(row):
 
 
 def perbaiki(id_surat, data, boleh_redaksi, id_user):
-    """Perbaikan & cetak ulang dengan nomor dan tanggal yang sama. data: {data, id_penandatangan?, redaksi?, catatan}."""
+    """Perbaikan & cetak ulang dengan nomor dan tanggal yang sama. data: {data, id_penandatangan?, mengetahui?, redaksi?, catatan}."""
     catatan = (data.get("catatan") or "").strip()
     if not catatan:
         raise ValidationError("Catatan perbaikan wajib diisi", {"catatan": "required"})
@@ -295,11 +320,12 @@ def perbaiki(id_surat, data, boleh_redaksi, id_user):
                     raise ForbiddenError("Butuh izin surat.edit_redaksi untuk mengubah redaksi")
                 redaksi, diubah = jenis_surat_service.clean_template(data["redaksi"], row["skema_form"]), 1
             id_ttd, atas_nama, ttd = _snapshot_ttd(data.get("id_penandatangan") or row["id_penandatangan"])
-            pdf_path = _render_simpan(row, clean, redaksi, row["nomor_surat"], row["tanggal_surat"], ttd)
+            mengetahui = _mengetahui(data, row["mengetahui"])
+            pdf_path = _render_simpan(row, clean, redaksi, row["nomor_surat"], row["tanggal_surat"], ttd, mengetahui)
             lama = row["pdf_path"]
             query.set_perbaikan(conn, id_surat, {
                 **pemohon, "data": clean, "redaksi": redaksi, "redaksi_diubah": diubah, "id_penandatangan": id_ttd,
-                "atas_nama": atas_nama, "data_penandatangan": ttd, "pdf_path": pdf_path}, catatan, id_user)
+                "atas_nama": atas_nama, "data_penandatangan": ttd, "mengetahui": mengetahui, "pdf_path": pdf_path}, catatan, id_user)
     except Exception:
         delete_file(pdf_path)
         raise
@@ -361,7 +387,7 @@ def buat_pengganti(id_surat, id_user):
             "nama_pemohon": row["nama_pemohon"], "nik_pemohon": row["nik_pemohon"], "id_surat_diganti": id_surat,
             "versi_template": row["versi_template"], "skema_form": row["skema_form"], "redaksi": row["redaksi"],
             "redaksi_diubah": row["redaksi_diubah"], "data": row["data"], "id_penandatangan": row["id_penandatangan"],
-            "atas_nama": row["atas_nama"]}, id_user)
+            "atas_nama": row["atas_nama"], "mengetahui": row["mengetahui"]}, id_user)
         query.add_riwayat(conn, id_surat, "diganti", f"Pengganti: surat #{baru}", id_user)
     return get(baru)
 

@@ -33,9 +33,19 @@ class NullableInteger(fields.Integer):
     __schema_type__ = ["integer", "null"]
 
 
+class NullableRaw(fields.Raw):
+    """Objek yang boleh null; isinya divalidasi di service."""
+    __schema_type__ = ["object", "null"]
+
+
+MENGETAHUI_EXAMPLE = {"jabatan": "Camat Labuapi", "nama": "Nama Lengkap", "nip": ""}
+MENGETAHUI_DESC = ("Pihak Mengetahui (kiri tanda tangan): {jabatan, nama, nip}, semua boleh kosong; jabatan/nama kosong = "
+                   "titik-titik/garis, nip kosong = tidak dicetak. null = tanpa Mengetahui")
+
 surat_update = ns.model("SuratUpdate", {
     "data": fields.Raw(required=True, example=DATA_EXAMPLE, description=DATA_DESC + " Dikirim lengkap (menimpa)."),
     "id_penandatangan": NullableInteger(example=1, description="id_pegawai dari GET /surat/penandatangan; null / tidak dikirim = belum dipilih"),
+    "mengetahui": NullableRaw(example=MENGETAHUI_EXAMPLE, description=MENGETAHUI_DESC + "; tidak dikirim = tetap"),
 })
 
 redaksi_input = ns.model("SuratRedaksiInput", {
@@ -94,6 +104,7 @@ surat_out = ns.model("Surat", {
     "lampiran": fields.List(fields.Nested(lampiran_out)),
     "atas_nama": fields.Integer(example=1),
     "data_penandatangan": fields.Raw(description="snapshot saat terbit"),
+    "mengetahui": fields.Raw(example=MENGETAHUI_EXAMPLE, description=MENGETAHUI_DESC),
     "diterbitkan_oleh": fields.Integer(),
     "diterbitkan_pada": fields.DateTime(),
     "alasan_batal": fields.String(),
@@ -104,6 +115,7 @@ perbaiki_input = ns.model("SuratPerbaikiInput", {
     "catatan": fields.String(required=True, example="Salah tulis tempat lahir"),
     "data": fields.Raw(example=DATA_EXAMPLE, description="Isian lengkap baru; tidak dikirim = isian lama"),
     "id_penandatangan": fields.Integer(description="tidak dikirim = penandatangan lama"),
+    "mengetahui": NullableRaw(example=MENGETAHUI_EXAMPLE, description=MENGETAHUI_DESC + "; tidak dikirim = tetap"),
     "redaksi": fields.String(description="butuh surat.edit_redaksi; tidak dikirim = redaksi lama"),
 })
 

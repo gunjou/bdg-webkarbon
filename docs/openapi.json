@@ -5070,6 +5070,15 @@
           },
           "type": "array"
         },
+        "mengetahui": {
+          "description": "Pihak Mengetahui (kiri tanda tangan): {jabatan, nama, nip}, semua boleh kosong; jabatan/nama kosong = titik-titik/garis, nip kosong = tidak dicetak. null = tanpa Mengetahui",
+          "example": {
+            "jabatan": "Camat Labuapi",
+            "nama": "Nama Lengkap",
+            "nip": ""
+          },
+          "type": "object"
+        },
         "nama_pemohon": {
           "example": "GUGUN JOFANDI",
           "type": "string"
@@ -5218,6 +5227,18 @@
         "id_penandatangan": {
           "description": "tidak dikirim = penandatangan lama",
           "type": "integer"
+        },
+        "mengetahui": {
+          "description": "Pihak Mengetahui (kiri tanda tangan): {jabatan, nama, nip}, semua boleh kosong; jabatan/nama kosong = titik-titik/garis, nip kosong = tidak dicetak. null = tanpa Mengetahui; tidak dikirim = tetap",
+          "example": {
+            "jabatan": "Camat Labuapi",
+            "nama": "Nama Lengkap",
+            "nip": ""
+          },
+          "type": [
+            "object",
+            "null"
+          ]
         },
         "redaksi": {
           "description": "butuh surat.edit_redaksi; tidak dikirim = redaksi lama",
@@ -5402,6 +5423,18 @@
           "example": 1,
           "type": [
             "integer",
+            "null"
+          ]
+        },
+        "mengetahui": {
+          "description": "Pihak Mengetahui (kiri tanda tangan): {jabatan, nama, nip}, semua boleh kosong; jabatan/nama kosong = titik-titik/garis, nip kosong = tidak dicetak. null = tanpa Mengetahui; tidak dikirim = tetap",
+          "example": {
+            "jabatan": "Camat Labuapi",
+            "nama": "Nama Lengkap",
+            "nip": ""
+          },
+          "type": [
+            "object",
             "null"
           ]
         }

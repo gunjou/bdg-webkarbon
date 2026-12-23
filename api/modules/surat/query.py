@@ -12,6 +12,11 @@ LIST_COLUMNS = """s.id_surat, s.id_jenis_surat, js.code AS jenis_surat_code, js.
     s.created_at, s.created_by, s.updated_at, s.updated_by"""
 
 
+def _json(v):
+    """None -> NULL SQL (bukan JSON null)."""
+    return None if v is None else json.dumps(v)
+
+
 def _riwayat(aksi, id_user, catatan=None):
     return json.dumps([{"aksi": aksi, "oleh": id_user, "pada": get_wita().isoformat(), "catatan": catatan}])
 
@@ -78,10 +83,10 @@ def update_draft(id_surat, row, id_user):
     sql = text("""
         UPDATE surat SET id_penduduk = :id_penduduk, nama_pemohon = :nama_pemohon, nik_pemohon = :nik_pemohon,
                data = CAST(:data AS JSONB), id_penandatangan = :id_penandatangan, atas_nama = :atas_nama,
-               updated_at = :now, updated_by = :id_user
+               mengetahui = CAST(:mengetahui AS JSONB), updated_at = :now, updated_by = :id_user
         WHERE id_surat = :id_surat AND status = 'draft'
     """)
-    params = {**row, "data": json.dumps(row["data"]), "id_surat": id_surat, "now": get_wita(), "id_user": id_user}
+    params = {**row, "data": json.dumps(row["data"]), "mengetahui": _json(row["mengetahui"]), "id_surat": id_surat, "now": get_wita(), "id_user": id_user}
     with get_engine().begin() as conn:
         return conn.execute(sql, params).rowcount
 
@@ -164,10 +169,11 @@ def set_perbaikan(conn, id_surat, row, catatan, id_user):
         UPDATE surat SET id_penduduk = :id_penduduk, nama_pemohon = :nama_pemohon, nik_pemohon = :nik_pemohon,
                data = CAST(:data AS JSONB), redaksi = :redaksi, redaksi_diubah = :redaksi_diubah,
                id_penandatangan = :id_penandatangan, atas_nama = :atas_nama, data_penandatangan = CAST(:ttd AS JSONB),
-               pdf_path = :pdf_path, riwayat = riwayat || CAST(:riwayat AS JSONB), updated_at = :now, updated_by = :id_user
+               mengetahui = CAST(:mengetahui AS JSONB), pdf_path = :pdf_path, riwayat = riwayat || CAST(:riwayat AS JSONB), updated_at = :now, updated_by = :id_user
         WHERE id_surat = :id_surat
     """)
     conn.execute(sql, {**row, "data": json.dumps(row["data"]), "ttd": json.dumps(row["data_penandatangan"]),
+                       "mengetahui": _json(row["mengetahui"]),
                        "riwayat": _riwayat("diperbaiki", id_user, catatan), "id_surat": id_surat,
                        "now": get_wita(), "id_user": id_user})
 
@@ -206,13 +212,14 @@ def insert_pengganti(conn, row, id_user):
     sql = text("""
         INSERT INTO surat (id_jenis_surat, judul, id_penduduk, nama_pemohon, nik_pemohon, id_surat_diganti,
                            versi_template, skema_form, redaksi, redaksi_diubah, data, id_penandatangan, atas_nama,
-                           riwayat, created_at, created_by)
+                           mengetahui, riwayat, created_at, created_by)
         VALUES (:id_jenis_surat, :judul, :id_penduduk, :nama_pemohon, :nik_pemohon, :id_surat_diganti,
                 :versi_template, CAST(:skema_form AS JSONB), :redaksi, :redaksi_diubah, CAST(:data AS JSONB),
-                :id_penandatangan, :atas_nama, CAST(:riwayat AS JSONB), :now, :id_user)
+                :id_penandatangan, :atas_nama, CAST(:mengetahui AS JSONB), CAST(:riwayat AS JSONB), :now, :id_user)
         RETURNING id_surat
     """)
     params = {**row, "skema_form": json.dumps(row["skema_form"]), "data": json.dumps(row["data"]),
+              "mengetahui": _json(row["mengetahui"]),
               "riwayat": _riwayat("dibuat", id_user, f"Pengganti surat #{row['id_surat_diganti']}"),
               "now": get_wita(), "id_user": id_user}
     return conn.execute(sql, params).scalar()

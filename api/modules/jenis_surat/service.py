@@ -345,14 +345,15 @@ def labels():
     return out
 
 
-def render_pdf(*, judul, redaksi, skema, data, nomor=None, tanggal=None, penandatangan=None, watermark=None):
+def render_pdf(*, judul, redaksi, skema, data, nomor=None, tanggal=None, penandatangan=None, mengetahui=None,
+               watermark=None):
     """Dipakai modul surat. Error di redaksi (template user) -> ValidationError; error PDF tetap naik (500)."""
     try:
         html = render.render_html(
             judul=judul, redaksi=redaksi, skema=skema, data=data, labels=labels(),
             settings=settings_service.get_all(), logo=settings_service.get_logo_bytes(),
             logo_kiri=settings_service.get_logo_bytes("kiri"), nomor=nomor,
-            tanggal=tanggal, penandatangan=penandatangan, watermark=watermark)
+            tanggal=tanggal, penandatangan=penandatangan, mengetahui=mengetahui, watermark=watermark)
     except (TemplateError, TypeError, ValueError) as e:
         raise ValidationError("Redaksi gagal dirender", {"template_isi": str(e)})
     return render.to_pdf(html)

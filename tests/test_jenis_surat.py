@@ -120,6 +120,23 @@ class RenderHtmlTest(unittest.TestCase):
         self.assertIn("<td>Data DTKS</td>", html)
 
 
+class MengetahuiRenderTest(unittest.TestCase):
+    def html(self, mengetahui):
+        from api.modules.jenis_surat import render
+        return render.render_html(judul="SK", redaksi="", skema={"sections": []}, data={}, labels={},
+                                  settings={"desa.nama": "Karang Bongkot"}, mengetahui=mengetahui,
+                                  penandatangan={"nama": "Muldan", "jabatan": "Kepala Desa"}).split("</style>")[1]
+
+    def test_opsional_dan_nip_opsional(self):
+        self.assertNotIn("Mengetahui", self.html(None))
+        tanpa_nip = self.html({"jabatan": "Camat", "nama": "<b>Ani</b>", "nip": ""})
+        for teks in ("Mengetahui,", "Camat", "&lt;b&gt;Ani&lt;/b&gt;", "Muldan"):
+            self.assertIn(teks, tanpa_nip)
+        self.assertNotIn("NIP.", tanpa_nip)
+        self.assertIn("NIP. 1970", self.html({"jabatan": "Camat", "nama": "Ani", "nip": "1970"}))
+        self.assertIn('class="kosong"', self.html({"jabatan": "", "nama": "", "nip": ""}))
+
+
 class SeedTest(unittest.TestCase):
     def test_seed_valid_dan_dinas_render(self):
         import sys

@@ -310,16 +310,16 @@ POST /surat ─► draft ──PUT /surat/{id} (isi, penandatangan)──► POS
 | `GET /surat?status=&id_jenis_surat=&tahun=&q=&limit=&offset=` | Daftar terbaru. `q` angka = awalan NIK pemohon, selain itu awalan nama. `terkunci` = scan arsip sudah ada. `meta = {total, limit, offset}`, `total` = jumlah semua yang cocok filter. |
 | `POST /surat` `{id_jenis_surat, data?}` | Buat draft (jenis surat harus aktif). |
 | `GET /surat/{id}` | Detail: `skema_form` (render form dari sini, **bukan** dari jenis surat), `data`, `redaksi`, `lampiran`, `riwayat`, ... |
-| `PUT /surat/{id}` `{data, id_penandatangan}` | Simpan draft. `data` dikirim **lengkap** (menimpa). `id_penandatangan` `null` / tidak dikirim = belum dipilih (menghapus pilihan lama). Hanya format yang dicek; field wajib dicek saat terbit. |
+| `PUT /surat/{id}` `{data, id_penandatangan, mengetahui?}` | Simpan draft. `data` dikirim **lengkap** (menimpa). `id_penandatangan` `null` / tidak dikirim = belum dipilih (menghapus pilihan lama). Hanya format yang dicek; field wajib dicek saat terbit. `mengetahui` = `{jabatan, nama, nip}` (semua boleh kosong: jabatan/nama kosong dicetak titik-titik/garis, NIP kosong tidak dicetak); `null` = hapus, tidak dikirim = tetap. Error per field: `mengetahui.nama` dst. |
 | `GET /surat/penandatangan` | Pilihan penandatangan + `atas_nama` (1 = dicetak "a.n. Kepala Desa"). |
 | `PUT /surat/{id}/redaksi` `{redaksi}` / `DELETE /surat/{id}/redaksi` | Sesuaikan redaksi surat ini (`redaksi_diubah = 1`) / kembalikan ke template standar. Hanya draft. |
 | `POST /surat/{id}/lampiran` (multipart `nama`, `file`) | Lampiran pdf/jpg/png sesuai `persyaratan`. `GET/DELETE /surat/{id}/lampiran/{id_lampiran}`. |
 | `GET /surat/{id}/pdf` | PDF: draft = watermark DRAF (belum bernomor); diterbitkan = PDF tersimpan (cetak ini); dibatalkan = watermark DIBATALKAN. (`/preview` = render ulang, tanpa PDF tersimpan.) |
 | `POST /surat/{id}/terbitkan` | Ambil nomor & tanggal (hari ini). `422` bila isian belum lengkap (`errors` per field) atau penandatangan belum dipilih. |
-| `POST /surat/{id}/perbaiki` `{catatan, data?, id_penandatangan?, redaksi?}` | Cetak ulang dengan nomor & tanggal sama, selama belum diarsip. `redaksi` butuh `surat.edit_redaksi` (`403`). |
+| `POST /surat/{id}/perbaiki` `{catatan, data?, id_penandatangan?, mengetahui?, redaksi?}` | Cetak ulang dengan nomor & tanggal sama, selama belum diarsip. `redaksi` butuh `surat.edit_redaksi` (`403`). |
 | `POST /surat/{id}/arsip` (multipart `file`), `GET /surat/{id}/arsip` | Upload / unduh scan bertanda tangan. Setelah upload, perbaikan ditolak. |
 | `POST /surat/{id}/batal` `{alasan}` | Batal. Nomor yang sudah terbit tetap tercatat & hangus (tidak dipakai lagi). |
-| `POST /surat/{id}/pengganti` | Draft baru dari surat bernomor yang dibatalkan (isian & penandatangan disalin, lampiran tidak). Nomor baru didapat saat diterbitkan. |
+| `POST /surat/{id}/pengganti` | Draft baru dari surat bernomor yang dibatalkan (isian, penandatangan & mengetahui disalin, lampiran tidak). Nomor baru didapat saat diterbitkan. |
 
 **Bentuk `data`** (sesuai `skema_form` surat): field section `fields` di level atas (`data.keperluan`); section
 `penduduk` / `daftar` / `teks_bebas` di `data[<key section>]`. Orang:
