@@ -55,7 +55,7 @@ Daftar key valid ada di kode; key yang belum punya baris memakai default dari ko
 | `surat.kode_desa` | `KRB` | `PUT /settings` |
 | `surat.format_nomor` | `{klasifikasi}/{urut}/{kode_desa}/{bulan}/{tahun}` ({bulan} = romawi; wajib memuat `{urut}`) | `PUT /settings` |
 | `surat.cakupan_nomor` | `GLOBAL` (`GLOBAL` / `PER_JENIS`) | `PUT /settings` |
-| `surat.ukuran_kertas` | `F4` (`F4` 215×330 mm / `A4`) | `PUT /settings` |
+| `surat.ukuran_kertas` | `A4` (`A4` / `F4` 215×330 mm) | `PUT /settings` |
 
 Registry key desa & surat: `REGISTRY` di `api/modules/settings/service.py`.
 
@@ -173,7 +173,7 @@ Hanya diisi dari menu Penduduk. Pemohon surat yang diisi manual **tidak** masuk 
 
 Seed 008: `SKBM` (Surat Keterangan Belum Menikah, 148.1) dari contoh surat asli desa.
 
-`skema_form.kertas` — `F4` | `A4` = ukuran PDF jenis surat ini; tidak ada = ikut pengaturan `surat.ukuran_kertas`. Ikut tersalin ke surat; di daftar jenis surat muncul sebagai `kertas`.
+`skema_form.kertas` — `F4` | `A4` = ukuran PDF jenis surat ini; tidak ada = ikut pengaturan `surat.ukuran_kertas`. Saat draf dibuat, ukuran yang berlaku dicatat di `surat.skema_form.kertas`; di daftar jenis surat muncul sebagai `kertas`.
 
 `skema_form.kop` — tidak ada = kop desa; `{teks, model}` = kop formulir (mis. formulir nikah Kemenag): `teks` dicetak per baris di kiri atas, `model` di kanan, lalu kantor desa/kecamatan/kabupaten dari pengaturan. Ikut tersalin ke surat.
 

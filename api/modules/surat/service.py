@@ -137,9 +137,11 @@ def create(data, id_user):
     if jenis["is_active"] != 1:
         raise ValidationError("Jenis surat nonaktif", {"id_jenis_surat": "Nonaktif"})
     clean, pemohon = _isian(jenis["skema_form"], data.get("data"))
+    # ukuran kertas ikut di-snapshot, agar petunjuk cetak tetap cocok dengan PDF bila pengaturan umum diganti
+    kertas = jenis["skema_form"].get("kertas") or settings_service.get_all()["surat.ukuran_kertas"]
     return get(query.insert_draft({
         "id_jenis_surat": jenis["id_jenis_surat"], "judul": jenis["name"], **pemohon, "versi_template": jenis["versi"],
-        "skema_form": jenis["skema_form"], "redaksi": jenis["template_isi"], "data": clean,
+        "skema_form": {**jenis["skema_form"], "kertas": kertas}, "redaksi": jenis["template_isi"], "data": clean,
     }, id_user))
 
 

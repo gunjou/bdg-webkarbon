@@ -69,7 +69,7 @@ REGISTRY = {
     "surat.kode_desa": ("KRB", _kode_desa, "Kode desa di nomor surat"),
     "surat.format_nomor": ("{klasifikasi}/{urut}/{kode_desa}/{bulan}/{tahun}", _format_nomor, "Format nomor surat"),
     "surat.cakupan_nomor": ("PER_JENIS", _choice("GLOBAL", "PER_JENIS"), "Nomor urut global atau per jenis surat"),
-    "surat.ukuran_kertas": ("F4", _choice("F4", "A4"), "Ukuran kertas PDF surat"),
+    "surat.ukuran_kertas": ("A4", _choice("F4", "A4"), "Ukuran kertas PDF surat"),
 }
 DESCRIPTIONS = {k: d for k, (_, _, d) in REGISTRY.items()}
 
