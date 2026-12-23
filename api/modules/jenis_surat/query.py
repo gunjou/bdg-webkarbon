@@ -7,7 +7,7 @@ from api.core.database import get_engine
 from api.utils.datetime import get_wita
 
 LIST_COLUMNS = """id_jenis_surat, code, name, kode_klasifikasi, persyaratan, versi, sort_order,
-                  is_active, created_at, created_by, updated_at, updated_by"""
+                  skema_form->>'kertas' AS kertas, is_active, created_at, created_by, updated_at, updated_by"""
 
 
 def _json(data):

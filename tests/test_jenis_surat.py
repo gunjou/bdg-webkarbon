@@ -149,6 +149,27 @@ class KopFormulirTest(unittest.TestCase):
             self.assertIn(path, e.exception.errors)
 
 
+class KertasTest(unittest.TestCase):
+    def html(self, kertas, umum):
+        from api.modules.jenis_surat import render
+        skema = service.validate_skema({**SKEMA, "kertas": kertas})
+        self.assertEqual(skema.get("kertas"), kertas or None)
+        return render.render_html(judul="SK", redaksi="", skema=skema, data={}, labels={},
+                                  settings={"surat.ukuran_kertas": umum})
+
+    def test_ikut_jenis_surat_lalu_pengaturan(self):
+        for kertas, umum, hasil in (("F4", "A4", "215mm 330mm"), ("A4", "F4", "A4"), (None, "A4", "A4"),
+                                    (None, "F4", "215mm 330mm"), ("", None, "215mm 330mm")):
+            with self.subTest(kertas=kertas, umum=umum):
+                self.assertIn(f"@page {{ size: {hasil};", self.html(kertas, umum))
+
+    def test_tidak_valid(self):
+        for kertas in ("Legal", ["F4"], 1):
+            with self.subTest(kertas), self.assertRaises(ValidationError) as e:
+                self.html(kertas, "F4")
+            self.assertIn("skema_form.kertas", e.exception.errors)
+
+
 class MengetahuiRenderTest(unittest.TestCase):
     def html(self, mengetahui):
         from api.modules.jenis_surat import render

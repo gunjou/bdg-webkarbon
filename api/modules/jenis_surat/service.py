@@ -5,6 +5,7 @@ skema_form  : {"layout": "keterangan"|"dinas"|"pengantar", "sections": [...]}. l
   surat biasa/undangan, field ber-key sifat/lampiran/perihal/kepada/di_tempat/tembusan dicetak di blok kepala surat.
   "kop" (opsional): {"teks", "model"} = kop formulir (mis. formulir nikah Kemenag): teks kepala per baris, kode model di
   kanan, lalu kantor desa/kecamatan/kabupaten. Tidak ada = kop desa.
+  "kertas" (opsional): "F4" | "A4" = ukuran PDF jenis surat ini. Tidak ada = ikut pengaturan surat.ukuran_kertas.
   4 tipe section:
   - penduduk   : biodata 1 orang; `tampilkan` = field biodata yang dicetak. Section penduduk PERTAMA = pemohon utama
                  (wajib untuk layout keterangan; layout dinas/pengantar boleh tanpa, nama_pemohon = field `kepada`).
@@ -143,6 +144,9 @@ def validate_skema(skema):
     if layout not in LAYOUTS:
         errors["skema_form.layout"] = "Pilihan: " + ", ".join(LAYOUTS)
     kop = _kop(skema.get("kop"), errors)
+    kertas = skema.get("kertas") or None
+    if kertas is not None and kertas not in tuple(render.KERTAS):
+        errors["skema_form.kertas"] = "Pilihan: " + ", ".join(render.KERTAS)
     seen, out = set(), []
     for i, s in enumerate(sections):
         path = f"skema_form.sections[{i}]"
@@ -170,7 +174,8 @@ def validate_skema(skema):
         errors["skema_form.sections"] = "Wajib ada minimal 1 section penduduk (pemohon utama)"
     if errors:
         raise ValidationError("Skema form tidak valid", errors)
-    return {"layout": layout, **({"kop": kop} if kop is not None else {}), "sections": out}
+    return {"layout": layout, **({"kop": kop} if kop is not None else {}),
+            **({"kertas": kertas} if kertas else {}), "sections": out}
 
 
 # ---------------------------------------------------------------- placeholder & template

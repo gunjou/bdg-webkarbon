@@ -325,7 +325,7 @@ def render_html(*, judul, redaksi, skema, data, labels, settings, logo=None, log
     tembusan = [t.strip() for t in str(ctx.get("tembusan") or "").splitlines() if t.strip()] if layout == "dinas" else []
     return LAYOUT.render(
         layout=layout, kop=skema.get("kop"), f=ctx, tembusan=tembusan,
-        kertas=KERTAS.get(settings.get("surat.ukuran_kertas"), KERTAS["F4"]),
+        kertas=KERTAS.get(skema.get("kertas") or settings.get("surat.ukuran_kertas"), KERTAS["F4"]),
         font_face=Markup(FONT_FACE), desa=desa, judul=judul, nomor=nomor, tanggal=tgl_indo(tanggal), ttd=penandatangan or {},
         mengetahui=mengetahui,
         watermark=watermark, isi=render_isi(redaksi, skema, data, labels, desa, penandatangan, ctx), logo=logo_uri(logo), logo_kab=logo_kiri_uri(logo_kiri),

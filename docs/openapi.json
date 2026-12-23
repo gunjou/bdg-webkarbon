@@ -1854,7 +1854,7 @@
           "type": "array"
         },
         "skema_form": {
-          "description": "{sections:[...], kop?}. kop = {teks, model}: kop formulir (teks kepala per baris, kode model di kanan); null / tidak dikirim = kop desa. type: penduduk (tampilkan[]) | fields (fields[]) | daftar (columns[]) | teks_bebas. Field: key, label, type text|textarea|number|date|rupiah|select, required, register, options_group (code grup ref_options) atau options [..] untuk select. Section penduduk pertama = pemohon utama.",
+          "description": "{sections:[...], kop?, kertas?}. kertas = F4 | A4, tidak dikirim = ikut pengaturan surat. kop = {teks, model}: kop formulir (teks kepala per baris, kode model di kanan); null / tidak dikirim = kop desa. type: penduduk (tampilkan[]) | fields (fields[]) | daftar (columns[]) | teks_bebas. Field: key, label, type text|textarea|number|date|rupiah|select, required, register, options_group (code grup ref_options) atau options [..] untuk select. Section penduduk pertama = pemohon utama.",
           "example": {
             "sections": [
               {
@@ -2007,6 +2007,15 @@
           "description": "1 aktif, 0 nonaktif",
           "example": 1,
           "type": "integer"
+        },
+        "kertas": {
+          "description": "null = ikut pengaturan surat.ukuran_kertas",
+          "enum": [
+            "F4",
+            "A4"
+          ],
+          "example": "F4",
+          "type": "string"
         },
         "kode_klasifikasi": {
           "example": "148.1",

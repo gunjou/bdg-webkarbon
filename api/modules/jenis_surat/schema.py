@@ -14,7 +14,7 @@ SKEMA_EXAMPLE = {"sections": [
     {"key": "lainnya", "label": "Keperluan", "type": "fields",
      "fields": [{"key": "keperluan", "label": "Keperluan", "type": "text", "required": True, "register": True}]},
 ]}
-SKEMA_DESC = ("{sections:[...], kop?}. kop = {teks, model}: kop formulir (teks kepala per baris, kode model di kanan); "
+SKEMA_DESC = ("{sections:[...], kop?, kertas?}. kertas = F4 | A4, tidak dikirim = ikut pengaturan surat. kop = {teks, model}: kop formulir (teks kepala per baris, kode model di kanan); "
               "null / tidak dikirim = kop desa. type: penduduk (tampilkan[]) | fields (fields[]) | daftar (columns[]) | teks_bebas. "
               "Field: key, label, type text|textarea|number|date|rupiah|select, required, register, "
               "options_group (code grup ref_options) atau options [..] untuk select. Section penduduk pertama = pemohon utama.")
@@ -62,7 +62,10 @@ _base = {
     "sort_order": fields.Integer(example=1),
     **audit_fields(),
 }
-jenis_surat_list_out = ns.model("JenisSuratRingkas", _base)
+jenis_surat_list_out = ns.model("JenisSuratRingkas", {
+    **_base,
+    "kertas": fields.String(enum=["F4", "A4"], example="F4", description="null = ikut pengaturan surat.ukuran_kertas"),
+})
 jenis_surat_out = ns.model("JenisSurat", {
     **_base,
     "skema_form": fields.Raw(example=SKEMA_EXAMPLE),
