@@ -186,6 +186,11 @@ body { font-family: "Surat Serif", serif; font-size: 12pt; line-height: 1.5; col
 /* tabel di redaksi (mis. Nama/Jabatan penandatangan, rincian undangan) = tanpa garis, seperti biodata */
 .isi table:not(.daftar):not(.biodata) { border-collapse: collapse; margin: 0 0 10px 12mm; }
 .isi table:not(.daftar):not(.biodata) td { padding: 0 4px; vertical-align: top; }
+/* isi formulir dirapatkan & rata kiri seperti formulir aslinya, agar N1 (data 3 orang) muat 1 halaman */
+.formulir ~ .nomor { margin-bottom: 10px; }
+.formulir ~ .isi { font-size: 11pt; line-height: 1.2; }
+.formulir ~ .isi p { margin-bottom: 6px; }
+.formulir ~ .isi table:not(.daftar):not(.biodata) { margin-left: 0; }
 .dinas { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
 .dinas td { vertical-align: top; padding: 0; }
 .dinas .kiri td { padding: 0 4px 0 0; }
