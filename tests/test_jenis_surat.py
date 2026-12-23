@@ -120,6 +120,35 @@ class RenderHtmlTest(unittest.TestCase):
         self.assertIn("<td>Data DTKS</td>", html)
 
 
+class KopFormulirTest(unittest.TestCase):
+    def html(self, kop):
+        from api.modules.jenis_surat import render
+        skema = service.validate_skema({**SKEMA, "kop": kop})
+        return skema, render.render_html(judul="Pengantar Nikah", redaksi="", skema=skema, data={}, labels={},
+                                         settings={"desa.nama": "Karang Bongkot"}).split("</style>")[1]
+
+    def test_tanpa_kop_sama_seperti_dulu(self):
+        skema, html = self.html(None)
+        self.assertNotIn("kop", skema)
+        self.assertIn('class="kop"', html)
+        self.assertNotIn("Kantor Desa/Kelurahan", html)
+
+    def test_kop_formulir(self):
+        skema, html = self.html({"teks": " LAMPIRAN V\nNOMOR <473> ", "model": "MODEL N1", "lain": 1})
+        self.assertEqual(skema["kop"], {"teks": "LAMPIRAN V\nNOMOR <473>", "model": "MODEL N1"})
+        for teks in ("LAMPIRAN V\nNOMOR &lt;473&gt;", "MODEL N1", "Kantor Desa/Kelurahan", "Karang Bongkot"):
+            self.assertIn(teks, html)
+        self.assertNotIn('class="kop"', html)
+        self.assertIn("Kantor Desa/Kelurahan", self.html({})[1])  # teks & model opsional
+
+    def test_tidak_valid(self):
+        for kop, path in (("x", "skema_form.kop"), ({"teks": 1}, "skema_form.kop.teks"),
+                          ({"model": "x" * 31}, "skema_form.kop.model")):
+            with self.subTest(path), self.assertRaises(ValidationError) as e:
+                self.html(kop)
+            self.assertIn(path, e.exception.errors)
+
+
 class MengetahuiRenderTest(unittest.TestCase):
     def html(self, mengetahui):
         from api.modules.jenis_surat import render

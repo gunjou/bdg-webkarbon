@@ -14,7 +14,8 @@ SKEMA_EXAMPLE = {"sections": [
     {"key": "lainnya", "label": "Keperluan", "type": "fields",
      "fields": [{"key": "keperluan", "label": "Keperluan", "type": "text", "required": True, "register": True}]},
 ]}
-SKEMA_DESC = ("{sections:[...]}. type: penduduk (tampilkan[]) | fields (fields[]) | daftar (columns[]) | teks_bebas. "
+SKEMA_DESC = ("{sections:[...], kop?}. kop = {teks, model}: kop formulir (teks kepala per baris, kode model di kanan); "
+              "null / tidak dikirim = kop desa. type: penduduk (tampilkan[]) | fields (fields[]) | daftar (columns[]) | teks_bebas. "
               "Field: key, label, type text|textarea|number|date|rupiah|select, required, register, "
               "options_group (code grup ref_options) atau options [..] untuk select. Section penduduk pertama = pemohon utama.")
 

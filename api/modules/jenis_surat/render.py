@@ -17,6 +17,7 @@ Bentuk cetak = skema["layout"]:
     satu tujuan per baris). Field yang tidak ada di skema dicetak kosong / tidak dicetak.
   - pengantar: blok Kepada Yth. (field kepada, di_tempat) di kanan atas, lalu judul + NOMOR di tengah, lalu isi
     (biasanya {{ tabel(<daftar>) }}: No | Uraian | Banyaknya | Keterangan).
+Kop = skema["kop"]: tidak ada = kop desa (logo + alamat); {teks, model} = kop formulir.
 Redaksi juga bisa memakai penandatangan: {{ ttd.nama }}, {{ ttd.jabatan }}, {{ ttd.nip }}."""
 import base64
 from pathlib import Path
@@ -172,6 +173,11 @@ body { font-family: "Surat Serif", serif; font-size: 12pt; line-height: 1.5; col
 .kop .kab { font-size: 14pt; }
 .kop .desa { font-size: 18pt; letter-spacing: 1px; }
 .kop .info { font-size: 9pt; }  /* setara text-xs pratinjau Pengaturan; alamat muat 1 baris */
+.formulir { line-height: 1.3; margin-bottom: 20px; }
+.formulir .teks { font-size: 9pt; font-weight: bold; white-space: pre-line; }
+.formulir .model { font-size: 9pt; font-weight: bold; text-align: right; margin-top: 10px; }
+.formulir table { border-collapse: collapse; margin-top: 4px; text-transform: uppercase; }
+.formulir td { padding: 0 4px 0 0; vertical-align: top; }
 .judul { text-align: center; font-weight: bold; text-transform: uppercase; margin: 0; }
 /* garis judul pakai border agar ada jarak dari huruf (underline bawaan terlalu mepet) */
 .judul span { display: inline-block; border-bottom: 1px solid #000; padding-bottom: 2px; line-height: 1.2; }
@@ -209,6 +215,17 @@ body { font-family: "Surat Serif", serif; font-size: 12pt; line-height: 1.5; col
              color: rgba(200, 0, 0, 0.13); transform: rotate(-35deg); z-index: -1; }
 </style></head><body>
 {% if watermark %}<div class="watermark" style="font-size: {{ 110 if watermark|length <= 6 else 64 }}pt">{{ watermark }}</div>{% endif %}
+{% if kop %}
+<div class="formulir">
+  {% if kop.teks %}<div class="teks">{{ kop.teks }}</div>{% endif %}
+  {% if kop.model %}<div class="model">{{ kop.model }}</div>{% endif %}
+  <table>
+    <tr><td style="width: 62mm">Kantor Desa/Kelurahan</td><td>:</td><td>{{ desa.nama }}</td></tr>
+    <tr><td>Kecamatan</td><td>:</td><td>{{ desa.kecamatan }}</td></tr>
+    <tr><td>Kabupaten/Kota</td><td>:</td><td>{{ desa.kabupaten }}</td></tr>
+  </table>
+</div>
+{% else %}
 <table class="kop"><tr>
   <td class="logo"><img src="{{ logo_kab }}"></td>
   <td>
@@ -223,6 +240,7 @@ body { font-family: "Surat Serif", serif; font-size: 12pt; line-height: 1.5; col
   <td class="logo kanan"><img src="{{ logo }}"></td>
 </tr></table>
 <div class="kop-garis"></div>
+{% endif %}
 {% set tgl = desa.nama ~ ", " ~ (tanggal or "....................") %}
 {% if layout == "dinas" %}
 <table class="dinas"><tr>
@@ -301,7 +319,7 @@ def render_html(*, judul, redaksi, skema, data, labels, settings, logo=None, log
     layout = skema.get("layout") if skema.get("layout") in ("dinas", "pengantar") else "keterangan"
     tembusan = [t.strip() for t in str(ctx.get("tembusan") or "").splitlines() if t.strip()] if layout == "dinas" else []
     return LAYOUT.render(
-        layout=layout, f=ctx, tembusan=tembusan,
+        layout=layout, kop=skema.get("kop"), f=ctx, tembusan=tembusan,
         kertas=KERTAS.get(settings.get("surat.ukuran_kertas"), KERTAS["F4"]),
         font_face=Markup(FONT_FACE), desa=desa, judul=judul, nomor=nomor, tanggal=tgl_indo(tanggal), ttd=penandatangan or {},
         mengetahui=mengetahui,

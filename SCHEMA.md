@@ -173,6 +173,8 @@ Hanya diisi dari menu Penduduk. Pemohon surat yang diisi manual **tidak** masuk 
 
 Seed 008: `SKBM` (Surat Keterangan Belum Menikah, 148.1) dari contoh surat asli desa.
 
+`skema_form.kop` — tidak ada = kop desa; `{teks, model}` = kop formulir (mis. formulir nikah Kemenag): `teks` dicetak per baris di kiri atas, `model` di kanan, lalu kantor desa/kecamatan/kabupaten dari pengaturan. Ikut tersalin ke surat.
+
 `skema_form.layout` — `keterangan` (default) | `dinas` (surat biasa/undangan; field `sifat, lampiran, perihal, kepada,
 di_tempat, tembusan` dicetak di kepala surat; section penduduk opsional). Detail: docstring `jenis_surat/render.py`.
 

@@ -281,6 +281,8 @@ Selama `PER_JENIS`, `surat.format_nomor` wajib memuat `{klasifikasi}` → bila t
 Langkah wizard: (1) info dasar `code, name, kode_klasifikasi, persyaratan, sort_order` → (2) susun `skema_form`
 → (3) redaksi → (4) preview & simpan.
 
+`skema_form.kop` = tidak ada = kop desa; `{teks, model}` = kop formulir (mis. formulir nikah Kemenag): `teks` dicetak per baris di kiri atas, `model` di kanan, lalu kantor desa/kecamatan/kabupaten dari pengaturan. Ikut tersalin ke surat.
+
 `skema_form.layout` = bentuk cetak: `keterangan` (default; judul + NOMOR di tengah, wajib ada section penduduk) atau
 `dinas` (surat biasa/undangan; tanpa judul, kepala surat Nomor/Sifat/Lampiran/Perihal + tanggal & Kepada Yth.,
 Tembusan di bawah tanda tangan). Layout dinas membaca field ber-key tetap `sifat, lampiran, perihal, kepada,

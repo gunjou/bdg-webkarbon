@@ -3,6 +3,8 @@
 
 skema_form  : {"layout": "keterangan"|"dinas"|"pengantar", "sections": [...]}. layout = bentuk cetak (lihat render.py); dinas =
   surat biasa/undangan, field ber-key sifat/lampiran/perihal/kepada/di_tempat/tembusan dicetak di blok kepala surat.
+  "kop" (opsional): {"teks", "model"} = kop formulir (mis. formulir nikah Kemenag): teks kepala per baris, kode model di
+  kanan, lalu kantor desa/kecamatan/kabupaten. Tidak ada = kop desa.
   4 tipe section:
   - penduduk   : biodata 1 orang; `tampilkan` = field biodata yang dicetak. Section penduduk PERTAMA = pemohon utama
                  (wajib untuk layout keterangan; layout dinas/pengantar boleh tanpa, nama_pemohon = field `kepada`).
@@ -37,6 +39,7 @@ BIODATA = {
     "kewarganegaraan": "Kewarganegaraan", "alamat": "Alamat",
 }
 HELPERS = ("biodata", "tabel", "label", "tgl_indo", "terbilang")
+KOP_MAKS = {"teks": 1000, "model": 30}
 LAYOUTS = ("keterangan", "dinas", "pengantar")
 TTD_KEYS = {"nama": "Nama Penandatangan", "jabatan": "Jabatan Penandatangan", "nip": "NIP Penandatangan"}
 DESA_KEYS = {"nama": "Nama Desa", "kecamatan": "Kecamatan", "kabupaten": "Kabupaten", "alamat": "Alamat Desa"}
@@ -113,6 +116,23 @@ def _items(section, name, path, errors, seen, types):
     return [_field(f, f"{path}.{name}[{i}]", errors, seen, types) for i, f in enumerate(raw)]
 
 
+def _kop(kop, errors):
+    """None = kop desa; object = kop formulir."""
+    if kop is None:
+        return None
+    if not isinstance(kop, dict):
+        errors["skema_form.kop"] = "Harus object {teks, model}"
+        return None
+    out = {}
+    for k, maks in KOP_MAKS.items():
+        v = kop.get(k) or ""
+        if not isinstance(v, str) or len(v.strip()) > maks:
+            errors[f"skema_form.kop.{k}"] = f"Teks maksimal {maks} karakter"
+        else:
+            out[k] = v.strip()
+    return out
+
+
 def validate_skema(skema):
     """Kembalikan skema yang sudah dinormalisasi; raise ValidationError berisi path → pesan."""
     errors = {}
@@ -122,6 +142,7 @@ def validate_skema(skema):
     layout = skema.get("layout") or "keterangan"
     if layout not in LAYOUTS:
         errors["skema_form.layout"] = "Pilihan: " + ", ".join(LAYOUTS)
+    kop = _kop(skema.get("kop"), errors)
     seen, out = set(), []
     for i, s in enumerate(sections):
         path = f"skema_form.sections[{i}]"
@@ -149,7 +170,7 @@ def validate_skema(skema):
         errors["skema_form.sections"] = "Wajib ada minimal 1 section penduduk (pemohon utama)"
     if errors:
         raise ValidationError("Skema form tidak valid", errors)
-    return {"layout": layout, "sections": out}
+    return {"layout": layout, **({"kop": kop} if kop is not None else {}), "sections": out}
 
 
 # ---------------------------------------------------------------- placeholder & template
