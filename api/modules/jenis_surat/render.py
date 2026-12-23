@@ -173,7 +173,7 @@ body { font-family: "Surat Serif", serif; font-size: 12pt; line-height: 1.5; col
 .kop .kab { font-size: 14pt; }
 .kop .desa { font-size: 18pt; letter-spacing: 1px; }
 .kop .info { font-size: 9pt; }  /* setara text-xs pratinjau Pengaturan; alamat muat 1 baris */
-.formulir { line-height: 1.3; margin-bottom: 20px; }
+.formulir { line-height: 1.2; margin-bottom: 12px; }
 .formulir .teks { font-size: 9pt; font-weight: bold; white-space: pre-line; }
 .formulir .model { font-size: 9pt; font-weight: bold; text-align: right; margin-top: 10px; }
 .formulir table { border-collapse: collapse; margin-top: 4px; text-transform: uppercase; }
@@ -189,8 +189,9 @@ body { font-family: "Surat Serif", serif; font-size: 12pt; line-height: 1.5; col
 /* isi formulir dirapatkan & rata kiri seperti formulir aslinya, agar N1 (data 3 orang) muat 1 halaman */
 .formulir ~ .nomor { margin-bottom: 10px; }
 .formulir ~ .isi { font-size: 11pt; line-height: 1.2; }
-.formulir ~ .isi p { margin-bottom: 6px; }
-.formulir ~ .isi table:not(.daftar):not(.biodata) { margin-left: 0; }
+.formulir ~ .isi p { margin-bottom: 4px; }
+.formulir ~ .isi table:not(.daftar):not(.biodata) { margin: 0 0 6px; }
+.formulir ~ .ttd { margin-top: 10px; }
 .dinas { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
 .dinas td { vertical-align: top; padding: 0; }
 .dinas .kiri td { padding: 0 4px 0 0; }
