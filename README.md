@@ -37,18 +37,12 @@ python -c "import secrets; print(secrets.token_hex(32))"   # untuk JWT_SECRET_KE
 
 ### Database
 
-Jalankan migrasi berurutan secara manual:
+Jalankan semua migrasi berurutan (di server dilakukan otomatis oleh `deploy.sh`, lihat [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)):
 
 ```bash
-psql -h <host> -U <user> -d <db> -f migrations/001_init.sql
-psql -h <host> -U <user> -d <db> -f migrations/002_kode_pemulihan_dan_seed_roles.sql
-psql -h <host> -U <user> -d <db> -f migrations/003_koreksi_absensi.sql
-psql -h <host> -U <user> -d <db> -f migrations/004_persuratan.sql
-psql -h <host> -U <user> -d <db> -f migrations/005_permission_persuratan.sql
-psql -h <host> -U <user> -d <db> -f migrations/006_seed_ref_options.sql
-psql -h <host> -U <user> -d <db> -f migrations/007_permission_settings_surat.sql
-psql -h <host> -U <user> -d <db> -f migrations/008_seed_jenis_surat_skbm.sql
-psql -h <host> -U <user> -d <db> -f migrations/009_can_sign_dan_judul_surat.sql
+for f in migrations/*.sql; do
+  psql -h <host> -U <user> -d <db> -v ON_ERROR_STOP=1 -f "$f" || break
+done
 ```
 
 Skema & daftar role: [SCHEMA.md](SCHEMA.md).
@@ -63,7 +57,9 @@ pastikan pegawai Kepala Desa / Sekretaris Desa aktif (penandatangan surat).
   `export DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib` (taruh di `~/.zshrc`).
 - Font surat dibundel (`api/assets/fonts/`, Liberation Serif — metrik sama dengan Times New Roman, lisensi SIL OFL),
   jadi hasil PDF sama di semua mesin tanpa memasang font di server.
-- Kop: logo kiri (default `api/assets/logo-kabupaten.svg`) & kanan (default `api/assets/logo-desa.png`), keduanya bisa di-upload (`POST /settings/logo?posisi=kiri|kanan`).
+- Kop: logo kiri (default `api/assets/logo-kabupaten.svg`) & kanan (default `api/assets/logo-desa.png`), keduanya bisa di-upload (`POST /settings/logo?posisi=kiri|kanan`). Jenis surat bisa memakai
+  kop formulir sebagai gantinya (`skema_form.kop`).
+- Ukuran kertas: default A4 (`surat.ukuran_kertas`), bisa diatur per jenis surat (`skema_form.kertas`: F4 / A4).
 
 ## Menjalankan
 

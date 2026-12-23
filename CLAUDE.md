@@ -106,7 +106,9 @@ Zona waktu lokal dev ≠ VPS. Semua waktu yang ditulis ke DB harus dari `get_wit
 - Username/email unik case-insensitive → cari dengan `lower(kolom) = lower(:param)`.
 - Baca: `with get_engine().connect()`. Tulis: `with get_engine().begin()` (auto commit/rollback).
 - Hasil baris: `.mappings().first()` / `.mappings().all()`.
-- Perubahan skema = file migrasi baru bernomor (idempoten: `IF NOT EXISTS`, `ON CONFLICT`), jangan edit 001.
+- Perubahan skema = file migrasi baru bernomor (idempoten: `IF NOT EXISTS`, `ON CONFLICT`). Jangan edit migrasi yang
+  sudah di-deploy (`deploy.sh` melewatinya per nama file). Tanpa `BEGIN`/`COMMIT`: `deploy.sh` sudah membungkus transaksi
+  (banyak migrasi lama terlanjur memakainya).
 
 ## Auth & otorisasi
 
@@ -177,6 +179,16 @@ bentuk `skema_form` / `surat.data` di SCHEMA.md §4. Yang wajib dijaga saat meng
 - **Template user = tidak dipercaya**: selalu `make_env()` (sandbox) + `sanitize_html()`; hanya `{{ }}`.
   Layout kop/tanda tangan = template kode (`render.LAYOUT`, Jinja biasa). Nilai isian di-escape; HTML hanya dari
   helper (`biodata`, `tabel`) & teks_bebas yang sudah disanitasi.
+- **Kop & kertas per jenis surat**: `skema_form.kop` (`{teks, model}` = kop formulir; tidak ada = kop desa) dan
+  `skema_form.kertas` (`F4`/`A4`; tidak ada = `surat.ukuran_kertas`, default A4). Key baru di `skema_form` wajib lewat
+  `validate_skema`, kalau tidak akan terbuang. `surat.create` mencatat ukuran yang berlaku ke `surat.skema_form.kertas`
+  supaya petunjuk kertas di admin tetap cocok dengan PDF bila pengaturan umum diganti.
+- **Mengetahui** (`surat.mengetahui`, opsional, `surat.service._mengetahui`): nama + NIP → bergaris selebar yang terpanjang;
+  nama saja → tanpa garis; keduanya kosong → garis kosong; NIP tanpa nama → 422; jabatan kosong tidak dicetak.
+- **Surat nikah N1 & N6** (seed 022, 023) harus muat 1 halaman F4 dengan alamat panjang (jalan + dusun + RT/RW); CSS
+  `.formulir ~ ...` di `render.py` dirapatkan untuk itu. Uji jumlah halaman memakai dusun yang terisi (seed tidak punya
+  `DUSUN`). Isi di live diubah admin: jangan menimpanya lewat migrasi. N2/N4/N5 belum didukung (ditandatangani bukan
+  oleh Kepala Desa, sedangkan `LAYOUT` selalu mencetak tanda tangan Kepala Desa).
 - **WeasyPrint hanya boleh memuat** `data:` URI dan file di `api/assets/fonts/` (`render._fetcher`, path di-resolve
   untuk tolak `../`). Jangan longgarkan: redaksi berasal dari user (SSRF / baca file).
 - **Nomor**: `terbitkan_nomor(conn, id_surat, tanggal)` dipanggil di dalam transaksi `terbitkan` (nanti juga dari

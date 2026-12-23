@@ -1,6 +1,6 @@
 # SCHEMA
 
-Ringkasan dari `migrations/001_init.sql` s/d `009_can_sign_dan_judul_surat.sql`. PostgreSQL 13+.
+Ringkasan dari `migrations/*.sql` (terakhir: `024_kertas_default_a4.sql`). PostgreSQL 13+.
 Semua kolom waktu `TIMESTAMPTZ`. Flag = `SMALLINT` 0/1. Hampir semua tabel master punya
 `is_active, created_at, created_by, updated_at, updated_by` (ditulis "+ audit" di bawah).
 
@@ -127,7 +127,7 @@ Aturan (CHECK):
 - `koreksi` → `id_jenis_izin` NULL; wajib `jenis_absen` & `jam_koreksi`; hanya 1 tanggal
 - status `disetujui|ditolak` → wajib `reviewed_by` & `reviewed_at`
 
-## 4. Persuratan (migrasi 004–009)
+## 4. Persuratan (migrasi 004–024)
 
 Alur: draft → diterbitkan (dapat nomor) → [perbaikan selama belum diarsip] → diarsip (scan ditandatangani, terkunci).
 Draft / diterbitkan → dibatalkan (alasan wajib; nomor yang sudah terbit tetap melekat & hangus).
@@ -172,6 +172,9 @@ Hanya diisi dari menu Penduduk. Pemohon surat yang diisi manual **tidak** masuk 
 | sort_order, + audit | | |
 
 Seed 008: `SKBM` (Surat Keterangan Belum Menikah, 148.1) dari contoh surat asli desa.
+Seed 022 & 023 (kop formulir, isi dari Kepdirjen Bimas Islam 473/2020): `N1` (Pengantar Nikah, 472.2) & `N6`
+(Surat Keterangan Kematian suami/istri, 472.3). Jenis surat bisa diubah admin, jadi isi di live dapat berbeda dari seed
+(per 2026-12-23 `N1` di live memakai versi 713/2018).
 
 `skema_form.kertas` — `F4` | `A4` = ukuran PDF jenis surat ini; tidak ada = ikut pengaturan `surat.ukuran_kertas`. Saat draf dibuat, ukuran yang berlaku dicatat di `surat.skema_form.kertas`; di daftar jenis surat muncul sebagai `kertas`.
 
@@ -229,7 +232,7 @@ bila penerbitan gagal. Nomor surat yang dibatalkan tetap hangus.
 | lampiran | `[{"id", "nama", "path", "mimetype"}]` (pdf/jpg/png) |
 | id_penandatangan, atas_nama | pegawai (jabatan `can_sign = 1`); `atas_nama = 1` bila bukan Kepala Desa → dicetak "a.n. Kepala Desa ..." |
 | data_penandatangan | snapshot `{id_pegawai, nama, jabatan, nip, atas_nama}` saat terbit/perbaikan |
-| mengetahui | JSONB `{jabatan, nama, nip}` diketik manual; NULL = tanpa Mengetahui. Nama kosong = garis, jabatan/NIP kosong = tidak dicetak, NIP tanpa nama ditolak |
+| mengetahui (migrasi 021) | JSONB `{jabatan, nama, nip}` diketik manual; NULL = tanpa Mengetahui. Nama kosong = garis, jabatan/NIP kosong = tidak dicetak, NIP tanpa nama ditolak |
 | diterbitkan_oleh, diterbitkan_pada | |
 | pdf_path | PDF hasil sistem (`uploads/surat/pdf/`) |
 | arsip_path | scan bertanda tangan & berstempel (`uploads/surat/arsip/`); terisi = surat terkunci |
